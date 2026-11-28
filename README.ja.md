@@ -1,12 +1,11 @@
 <div align="center">
 
-# herdr-radar
+# herdr radar continuity
 
 **すべてのエージェントをひと目で**
 
 <img src="assets/banner.webp" alt="herdr-radar — すべてのエージェントをひと目で" width="100%">
 
-<a href="https://github.com/hhdebb/herdr-radar/releases"><img src="https://img.shields.io/github/v/release/hhdebb/herdr-radar?style=flat-square&color=0797ff" alt="最新リリース"></a>
 <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%E2%89%A5%2018-0797ff?style=flat-square" alt="Node 18+"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0797ff?style=flat-square" alt="MIT"></a>
 
@@ -17,11 +16,7 @@
 ---
 
 > [!NOTE]
-> **メンテナンスモード。** Herdr の新しいアプリ herdr-app には、このプラグインの機能の多く
-> （グループ化、ベンダーロゴ、よりわかりやすい作業状態）がすでに組み込まれています。
-> herdr-radar は Herdr TUI のプラグインとして残り、Herdr の新しいリリースへの追従とバグ修正は
-> 続けます。小さな修正の PR は歓迎しますが、新機能は追加しません。詳しくは
-> [#73](https://github.com/hhdebb/herdr-radar/issues/73) を参照してください。
+> これは [hhdebb/herdr-radar](https://github.com/hhdebb/herdr-radar) のフォーク herdr radar continuity で、プラグイン id とインストールコマンドが変わっています（`nepiii.herdr-radar-continuity`、`herdr plugin install Nepiii/herdr-radar-continuity`）。このページと異なる点（フォークの説明、hhdebb.herdr-radar からの移行、running 状態と `activity` の約束、Nerd Font）は[英語の README](README.md) を正としてください。
 
 ## これは何か
 
@@ -56,7 +51,7 @@ herdr-radar はその情報をサイドバーに載せます。完了したセ�
 ## クイックスタート
 
 ```sh
-herdr plugin install hhdebb/herdr-radar
+herdr plugin install Nepiii/herdr-radar-continuity
 ```
 
 インストールはこれだけです。初回起動時にプラグインが残りを自分で済ませます。Herdr の
@@ -67,7 +62,7 @@ herdr plugin install hhdebb/herdr-radar
 > [!IMPORTANT]
 > プラグインは Herdr サーバーが起動時に立ち上げます。インストール後にサイドバーが変わらなければ、
 > デーモンを一度手で起動してください：
-> `herdr plugin action invoke hhdebb.herdr-radar.state-start`。
+> `herdr plugin action invoke nepiii.herdr-radar-continuity.state-start`。
 > Herdr の再起動（`herdr server stop` の後に `herdr`）でも構いませんが、全ペインのプロセスが終了します。
 > フォントは新しいターミナルウィンドウから読み込まれます。ターミナルによっては完全な再起動が必要です。
 
@@ -83,20 +78,20 @@ herdr plugin install hhdebb/herdr-radar
 [[keys.command]]
 key = "prefix+a"
 type = "plugin_action"
-command = "hhdebb.herdr-radar.view-flip"       # 並び順：active <-> recent
+command = "nepiii.herdr-radar-continuity.view-flip"       # 並び順：active <-> recent
 
 [[keys.command]]
 key = "prefix+comma"
 type = "plugin_action"
-command = "hhdebb.herdr-radar.settings"        # 設定ポップアップ
+command = "nepiii.herdr-radar-continuity.settings"        # 設定ポップアップ
 ```
 
 GitHub ではなくチェックアウトから入れる場合：
 
 ```sh
-git clone https://github.com/hhdebb/herdr-radar.git
-herdr plugin link ./herdr-radar
-herdr plugin action invoke hhdebb.herdr-radar.state-start
+git clone https://github.com/Nepiii/herdr-radar-continuity.git
+herdr plugin link ./herdr-radar-continuity
+herdr plugin action invoke nepiii.herdr-radar-continuity.state-start
 ```
 
 `plugin link` はビルド手順を実行しません。同じセットアップはデーモンの初回起動が行うので、
@@ -107,14 +102,14 @@ herdr plugin action invoke hhdebb.herdr-radar.state-start
 Herdr 0.9.4 以降：
 
 ```sh
-herdr plugin update hhdebb.herdr-radar
+herdr plugin update nepiii.herdr-radar-continuity
 ```
 
 すでに動いているデーモンは、Herdr を再起動するまで起動時のバージョンのまま動き続けます。
 すぐ新しい版に切り替えるには、デーモンだけを再起動します。ペインには影響しません：
 
 ```sh
-herdr plugin action invoke hhdebb.herdr-radar.state-restart
+herdr plugin action invoke nepiii.herdr-radar-continuity.state-restart
 ```
 
 ### エージェントに任せる
@@ -124,9 +119,9 @@ herdr plugin action invoke hhdebb.herdr-radar.state-restart
 ```text
 このマシンに Herdr のプラグイン herdr-radar をインストールしてください。
 
-1. herdr plugin install hhdebb/herdr-radar
-2. herdr plugin action invoke hhdebb.herdr-radar.state-start
-3. 確認: `herdr plugin list` で hhdebb.herdr-radar が enabled になっていること、
+1. herdr plugin install Nepiii/herdr-radar-continuity
+2. herdr plugin action invoke nepiii.herdr-radar-continuity.state-start
+3. 確認: `herdr plugin list` で nepiii.herdr-radar-continuity が enabled になっていること、
    `herdr agent list` でエージェントが動いているペインに `sort_key` トークンが
    付いていること（これは状態によらず必ず書かれます。ロゴのトークン名は
    状態によって変わります）。
@@ -139,7 +134,7 @@ herdr plugin action invoke hhdebb.herdr-radar.state-restart
 
 Herdr 0.9.0 以降と Node 18 以降が必要です。マークが四角で表示される場合は、
 その端末にコードポイントマップがありません。この件を含め
-https://github.com/hhdebb/herdr-radar の Troubleshooting を参照してください。
+https://github.com/Nepiii/herdr-radar-continuity の Troubleshooting を参照してください。
 ```
 
 ## サイドバーの見え方
@@ -265,14 +260,14 @@ exec claude "$@"
 | `colors.active_row_bg_light` | `#b9cdf2` | ライトテーマの選択行の背景。空ならテーマ自身の値 |
 | `colors.active_row_bg_dark` | `#414868` | ダークテーマの選択行の背景 |
 
-最初の 2 つはライブの状態です。残りは `$(herdr plugin config-dir hhdebb.herdr-radar)/config.toml`
+最初の 2 つはライブの状態です。残りは `$(herdr plugin config-dir nepiii.herdr-radar-continuity)/config.toml`
 にあり、手で編集してもかまいません。編集後は `state-restart` を実行します。このファイルは
 ポップアップが最初に保存したときに作られます。それより前に手で編集するなら、上の表のキーで自分で
 作ってください（真偽値は引用符なし：`group_gap = false`）。
 
 ## トラブルシューティング
 
-まず `herdr plugin log list --plugin hhdebb.herdr-radar --limit 20`。プラグインの各コマンドの出力と
+まず `herdr plugin log list --plugin nepiii.herdr-radar-continuity --limit 20`。プラグインの各コマンドの出力と
 エラーはそこにあります。
 
 <details>
@@ -287,7 +282,7 @@ exec claude "$@"
 
 別のフォントが同じ私用領域を主張しています（CJK フォントによくあります）。ターミナルは
 `Herdr Agent Icons Max` にコードポイント単位で割り当てる必要があり、フォールバックに加えるだけでは
-足りません。Ghostty / kitty：`herdr plugin action invoke hhdebb.herdr-radar.install-font` で書き込めます。
+足りません。Ghostty / kitty：`herdr plugin action invoke nepiii.herdr-radar-continuity.install-font` で書き込めます。
 それ以外：`U+E1A0–U+E1BA` と `U+E1C0–U+E1C5` を手で割り当ててください。コードポイント割り当ての
 ないターミナル（Windows Terminal、iTerm、Alacritty）は方法が 2 つあります。
 `dist/JetBrainsMonoHerdr-Regular.ttf` をターミナルのフォントにする（アイコンを埋め込んだ
@@ -303,7 +298,7 @@ Ghostty では割り当てが解決したかを答えられるのは `ghostty +s
 <details>
 <summary><b>インストールしても何も変わらない</b></summary>
 
-デーモンが動いていません：`herdr plugin action invoke hhdebb.herdr-radar.state-start`。それでも
+デーモンが動いていません：`herdr plugin action invoke nepiii.herdr-radar-continuity.state-start`。それでも
 だめならプラグインのログでそのコマンドの出力を読んでください。よくある原因は、Herdr から
 見える PATH に Node 18 以上がないこと、`config.toml` に管理ブロックを置く `[ui]` テーブルがないこと、
 あるいは `[theme.custom]` / `[ui.sidebar.*]` テーブルを手で書いていることです。同じテーブルを 2 回
@@ -357,13 +352,13 @@ Windows で `herdr plugin pane open` を手で実行するときは `--cwd <プ�
 外します。プラグインが入っている間でないと呼び出せません。
 
 ```sh
-herdr plugin action invoke hhdebb.herdr-radar.unconfigure
-herdr plugin action invoke hhdebb.herdr-radar.uninstall-font
-herdr plugin uninstall hhdebb.herdr-radar
+herdr plugin action invoke nepiii.herdr-radar-continuity.unconfigure
+herdr plugin action invoke nepiii.herdr-radar-continuity.uninstall-font
+herdr plugin uninstall nepiii.herdr-radar-continuity
 ```
 
 残るのは設定のバックアップを含む状態ディレクトリ
-`~/.local/state/herdr/plugins/hhdebb.herdr-radar`（Windows は `%LOCALAPPDATA%\herdr\plugins\...`）
+`~/.local/state/herdr/plugins/nepiii.herdr-radar-continuity`（Windows は `%LOCALAPPDATA%\herdr\plugins\...`）
 だけです。何も残したくなければ手で削除してください。
 
 ## 仕組み

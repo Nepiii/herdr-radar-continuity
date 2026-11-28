@@ -1,12 +1,11 @@
 <div align="center">
 
-# herdr-radar
+# herdr radar continuity
 
 **See every agent at a glance**
 
-<img src="assets/banner.webp" alt="herdr-radar — see every agent at a glance" width="100%">
+<img src="assets/banner.webp" alt="herdr radar continuity — see every agent at a glance" width="100%">
 
-<a href="https://github.com/hhdebb/herdr-radar/releases"><img src="https://img.shields.io/github/v/release/hhdebb/herdr-radar?style=flat-square&color=0797ff" alt="Latest release"></a>
 <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%E2%89%A5%2018-0797ff?style=flat-square" alt="Node 18+"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0797ff?style=flat-square" alt="MIT"></a>
 
@@ -17,10 +16,16 @@
 ---
 
 > [!NOTE]
-> **Maintenance mode.** Herdr's new app, herdr-app, now has much of this built in: grouping,
-> vendor logos and clearer working status. herdr-radar stays a plugin for the Herdr TUI: it keeps
-> up with new Herdr releases and bugs get fixed, and small fixes are welcome as PRs, but it won't
-> get new features. See [#73](https://github.com/hhdebb/herdr-radar/issues/73).
+> **A fork that keeps going.** This is a fork of [hhdebb/herdr-radar](https://github.com/hhdebb/herdr-radar),
+> which is in maintenance mode because Herdr's new app, herdr-app, now has much of it built in:
+> grouping, vendor logos and clearer working status
+> ([hhdebb/herdr-radar#73](https://github.com/hhdebb/herdr-radar/issues/73)). I prefer Herdr's TUI
+> to herdr-app, so this plugin is still very much what I use every day, and this fork keeps
+> improving it — starting with an animated *running* state for whatever runs without the agent
+> (a check, a review, GitHub's checks, a job left in the background). All the credit for
+> herdr-radar itself goes to [@hhdebb](https://github.com/hhdebb); the MIT license and its
+> copyright notice are kept as they are. Coming from `hhdebb.herdr-radar`? See
+> [Switching from hhdebb/herdr-radar](#switching-from-hhdebbherdr-radar) first.
 
 ## What it is
 
@@ -36,13 +41,13 @@ line of the same grey text, `done` collapses into `idle` within seconds, and the
 you a question looks exactly like the one abandoned last Tuesday. You end up switching into
 each pane to find out.
 
-herdr-radar puts that information on the sidebar: a finished session keeps its tick until you
+herdr radar continuity puts that information on the sidebar: a finished session keeps its tick until you
 have looked, a question keeps its mark until you answer, sessions that have gone quiet fade,
 sessions of one project sit under one header, and the busiest project sits on top.
 
 ## What you get
 
-<img src="assets/sidebar.webp" alt="herdr-radar sidebar on a light and a dark desktop: groups, state marks, activity order" width="100%">
+<img src="assets/sidebar.webp" alt="herdr radar continuity sidebar on a light and a dark desktop: groups, state marks, activity order" width="100%">
 
 - **State does not slip away.** The tick stays until you focus the pane, the question mark
   stays until the agent works again, idle splits into three tiers by time since the last
@@ -56,7 +61,7 @@ sessions of one project sit under one header, and the busiest project sits on to
 ## Quick start
 
 ```sh
-herdr plugin install hhdebb/herdr-radar
+herdr plugin install Nepiii/herdr-radar-continuity
 ```
 
 That is the whole install. On its first start the plugin finishes the rest itself: it writes
@@ -67,9 +72,20 @@ needed), and writes the codepoint map into Ghostty / kitty configs if they exist
 > [!IMPORTANT]
 > Herdr starts plugins from its server at startup. If the sidebar has not changed after
 > installing, start the daemon once:
-> `herdr plugin action invoke hhdebb.herdr-radar.state-start`.
+> `herdr plugin action invoke nepiii.herdr-radar-continuity.state-start`.
 > Restarting Herdr (`herdr server stop`, then `herdr`) works too, but it ends every process in
 > every pane. New terminal windows pick up the font; some terminals need a full restart.
+
+> [!IMPORTANT]
+> **The running icons need a Nerd Font.** By default (`running_icons = "nerd"`) a row where
+> something runs without the agent wears a [Nerd Font](https://www.nerdfonts.com) octicon in
+> place of the vendor's logo; in a terminal font without those glyphs it shows as a box. No Nerd
+> Font? Switch to plain Unicode marks: open the settings popup
+> (`herdr plugin action invoke nepiii.herdr-radar-continuity.settings`) and set *running_icons*
+> to `text`, or put `running_icons = "text"` in
+> `$(herdr plugin config-dir nepiii.herdr-radar-continuity)/config.toml` and run
+> `herdr plugin action invoke nepiii.herdr-radar-continuity.state-restart`. The worktree mark
+> (`worktree_mark`) is a Nerd Font glyph too.
 
 > [!NOTE]
 > Requires Herdr 0.9.0+ and Node 18+. Tested on Windows 11 and macOS; Linux not yet.
@@ -83,20 +99,20 @@ default), so they cannot collide with anything running inside a pane:
 [[keys.command]]
 key = "prefix+a"
 type = "plugin_action"
-command = "hhdebb.herdr-radar.view-flip"       # order: active <-> recent
+command = "nepiii.herdr-radar-continuity.view-flip"       # order: active <-> recent
 
 [[keys.command]]
 key = "prefix+comma"
 type = "plugin_action"
-command = "hhdebb.herdr-radar.settings"        # settings popup
+command = "nepiii.herdr-radar-continuity.settings"        # settings popup
 ```
 
 From a checkout instead of GitHub:
 
 ```sh
-git clone https://github.com/hhdebb/herdr-radar.git
-herdr plugin link ./herdr-radar
-herdr plugin action invoke hhdebb.herdr-radar.state-start
+git clone https://github.com/Nepiii/herdr-radar-continuity.git
+herdr plugin link ./herdr-radar-continuity
+herdr plugin action invoke nepiii.herdr-radar-continuity.state-start
 ```
 
 `plugin link` runs no build step; the daemon does the same setup on its first start, which is
@@ -107,26 +123,53 @@ what the third line is for.
 On Herdr 0.9.4 and later:
 
 ```sh
-herdr plugin update hhdebb.herdr-radar
+herdr plugin update nepiii.herdr-radar-continuity
 ```
 
 The daemon that is already running keeps the version it started with until Herdr restarts.
 To switch to the new one now, restart just the daemon; your panes are not touched:
 
 ```sh
-herdr plugin action invoke hhdebb.herdr-radar.state-restart
+herdr plugin action invoke nepiii.herdr-radar-continuity.state-restart
 ```
+
+### Switching from hhdebb/herdr-radar
+
+This plugin's id is `nepiii.herdr-radar-continuity`, not `hhdebb.herdr-radar`, and Herdr keeps
+each plugin's config and state in a directory named after its id
+(`herdr plugin config-dir <id>`). Both plugins write the same sidebar, tab-bar and theme blocks
+into Herdr's `config.toml`, so with both installed each one keeps overwriting the other's. Remove
+the old one first — `unconfigure` before `uninstall`, because it needs the plugin installed to
+run — then install this one:
+
+```sh
+herdr plugin action invoke hhdebb.herdr-radar.unconfigure
+herdr plugin uninstall hhdebb.herdr-radar
+herdr plugin install Nepiii/herdr-radar-continuity
+herdr plugin action invoke nepiii.herdr-radar-continuity.state-start
+```
+
+- **Your settings come along.** `herdr plugin uninstall` leaves the old config directory in
+  place, and on its first start this plugin copies
+  `$(herdr plugin config-dir hhdebb.herdr-radar)/config.toml` into its own directory, if it has
+  none yet. A `config.toml` already there is never overwritten.
+- **Key bindings** you wrote by hand in Herdr's `config.toml` name the old id
+  (`hhdebb.herdr-radar.view-flip`); change them to `nepiii.herdr-radar-continuity.…`.
+- **The icon font** is the same file: there is no need to run the old plugin's `uninstall-font`.
+- **What stays behind** is the old plugin's state (caches, logs, config backups) in
+  `~/.local/state/herdr/plugins/hhdebb.herdr-radar` and its config directory; delete both by
+  hand once you are settled.
 
 ### Or hand it to an agent
 
 Paste this at a coding agent and it will do the install:
 
 ```text
-Install the herdr-radar plugin for Herdr on this machine.
+Install the herdr-radar-continuity plugin for Herdr on this machine.
 
-1. herdr plugin install hhdebb/herdr-radar
-2. herdr plugin action invoke hhdebb.herdr-radar.state-start
-3. Check it took: `herdr plugin list` shows hhdebb.herdr-radar as enabled, and
+1. herdr plugin install Nepiii/herdr-radar-continuity
+2. herdr plugin action invoke nepiii.herdr-radar-continuity.state-start
+3. Check it took: `herdr plugin list` shows nepiii.herdr-radar-continuity as enabled, and
    `herdr agent list` shows a `sort_key` token on the panes that run an agent
    (that one is written whatever state a pane is in; the logo token's name
    changes with the state).
@@ -138,7 +181,7 @@ windows pick up the icon font on their own.
 
 Needs Herdr 0.9.0 or newer and Node 18 or newer. If the marks come out as
 boxes, the terminal has no codepoint map for them — that case and the rest are
-covered under Troubleshooting at https://github.com/hhdebb/herdr-radar
+covered under Troubleshooting at https://github.com/Nepiii/herdr-radar-continuity
 ```
 
 ## What the sidebar looks like
@@ -221,12 +264,8 @@ place near the top of the order and does not fade, whatever time the agent's las
 
 Two sources feed it:
 
-- **The `activity` pane token.** A plugin that runs work on an agent's pane writes one word there
-  (`herdr pane report-metadata "$HERDR_PANE_ID" --source plugin:<you> --token activity=ci`) and
-  clears it when the work ends (`--clear-token activity`); herdr-projects does this for its tasks,
-  with `activity_since` beside it. The value is one lower-case word (`[a-z][a-z0-9_-]*`, up to 32
-  characters); anything else is ignored. A word this table does not list still reads as running,
-  with `⋯`, and the word itself is never printed.
+- **The `activity` pane token**, a contract open to any plugin or script; see
+  [The `activity` contract](#the-activity-contract) below.
 - **A job in the pane's background**, on macOS and Linux. Herdr's `pane process-info` names only
   the foreground process group, and a background job is never in it: Claude Code and Codex run
   every command in a shell of its own session. So the plugin reads the process table (`ps`, once
@@ -260,6 +299,26 @@ Kilo pane happened to be busy.
 
 The Spaces column takes the same vendor colours, so a workspace running Claude and one running
 Gemini are told apart there too.
+
+### The `activity` contract
+
+Any plugin, script or tool that runs work on behalf of an agent's pane can make that row read as
+running. Nothing is registered and nothing is specific to one plugin: herdr-projects (a task board
+for Herdr) is one user of it, and the `check` … `setup` words above are simply the ones it writes.
+
+- **Set it** when the work starts, on the agent's pane:
+  `herdr pane report-metadata <pane-id> --source <your-source> --token activity=<word>`
+  (inside a pane, `$HERDR_PANE_ID` is that pane's id). Any `--source` is read.
+- **Clear it** when the work ends, from the same source: `--clear-token activity`. Nothing clears
+  it for you: a token left behind keeps the row running.
+- **The value** is one word. It is trimmed and lower-cased, then must match
+  `[a-z][a-z0-9_-]*`, up to 32 characters; anything else reads as nothing, so a stray value cannot
+  light a row up. The word picks the icon and the motion from the table above; a word the table
+  does not list still reads as running, with the pulse and `⋯`. The word itself is never printed.
+- **What it does to the row:** the vendor's logo gives way to the kind's icon and motion, the row
+  keeps its place near the top of the order and does not fade. An agent at work, or a question
+  waiting on you, still wins over it.
+- Other tokens beside it (herdr-projects writes `activity_since`) are not read.
 
 ## Which agents it knows
 
@@ -324,7 +383,7 @@ the config file and restarts the daemon.
 | `split_corner` | `false` | hang the other panes of a split screen off the first with a `├─` corner |
 | `multi_machine` | `false` | put the machine's name after each workspace header, `web · Machine-One`, for sessions on saved SSH machines; set it on each machine, since each one names its own |
 | `machine_label` | `""` | the name `multi_machine` shows; empty uses the hostname |
-| `reorder_workspaces` | `false` | make Herdr's workspace indices follow Radar's activity order |
+| `reorder_workspaces` | `false` | make Herdr's workspace indices follow the plugin's activity order |
 | `row_label` | `title` | what names an agent row: `title`, `tab` (the tab's name) or `both`; replaces `show_tab` |
 | `trim_group_prefix` | `true` | drop the workspace name from a title when the header above already shows it |
 | `worktree_mark` | `U+F418` | the mark on a worktree header, needs a Nerd Font; empty for none |
@@ -340,7 +399,7 @@ when you name tabs after their sessions, so the name is not written twice. A
 tab-only row keeps its title when the tab was never named (Herdr labels such a
 tab with its number).
 
-Set `reorder_workspaces = true` to make Herdr's actual workspace order follow Radar's
+Set `reorder_workspaces = true` to make Herdr's actual workspace order follow the plugin's
 most-active-first order, so the Spaces list reads in the same order as the Agents panel and
 the indexed jump lands on the row you are looking at. Worktree families stay together;
 workspaces with nothing running keep their relative order at the end, and the reorder stops
@@ -357,7 +416,7 @@ switch_workspace = "prefix+shift+1..9"
 ```
 
 The first two are live state; the rest live in
-`$(herdr plugin config-dir hhdebb.herdr-radar)/config.toml` and can be edited by hand —
+`$(herdr plugin config-dir nepiii.herdr-radar-continuity)/config.toml` and can be edited by hand —
 then `state-restart`. The file appears the first time the popup saves; before
 that, create it with the keys above (booleans unquoted: `group_gap = false`).
 
@@ -367,7 +426,7 @@ link whose target is missing is written over, as a plain file.)
 
 ## Troubleshooting
 
-Start with `herdr plugin log list --plugin hhdebb.herdr-radar --limit 20`: every plugin command
+Start with `herdr plugin log list --plugin nepiii.herdr-radar-continuity --limit 20`: every plugin command
 leaves its output and errors there.
 
 <details>
@@ -382,7 +441,7 @@ terminal and reopen it. macOS keeps an extra cache: `killall fontd fontworker`, 
 
 Another font claimed the same Private Use Area — CJK fonts often do. The terminal must map the
 codepoints to `Herdr Agent Icons Max`; adding it as a fallback family is not enough. Ghostty /
-kitty: `herdr plugin action invoke hhdebb.herdr-radar.install-font` writes the map. Other
+kitty: `herdr plugin action invoke nepiii.herdr-radar-continuity.install-font` writes the map. Other
 terminals: map `U+E1A0–U+E1BA` and `U+E1C0–U+E1C5` by hand. Terminals with no codepoint map
 (Windows Terminal, iTerm, Alacritty) have two ways out: use `dist/JetBrainsMonoHerdr-Regular.ttf`
 as the terminal font — JetBrains Mono with the icons patched in — or set `variant = "text"`
@@ -397,9 +456,9 @@ inert — it quoted the family name, so run the install action once more.
 <details>
 <summary><b>Nothing changed after installing</b></summary>
 
-The daemon is not running: `herdr plugin action invoke hhdebb.herdr-radar.state-start`. If it
+The daemon is not running: `herdr plugin action invoke nepiii.herdr-radar-continuity.state-start`. If it
 still does not, read that command's output in the plugin log
-(`herdr plugin log list --plugin hhdebb.herdr-radar --limit 20`). The usual causes: no
+(`herdr plugin log list --plugin nepiii.herdr-radar-continuity --limit 20`). The usual causes: no
 Node 18+ on the PATH Herdr sees, no `[ui]` table in `config.toml` for the managed block to
 attach to. A table the plugin writes that is already in your file is not one: see the next entry.
 </details>
@@ -414,7 +473,7 @@ the rest installs: without the sidebar block the Agents panel is Herdr's own; wi
 block your theme keeps its colours. To have the plugin's, delete your table and run the
 configure action again, then put any keys the block does not set back inside it. Older
 versions refused the whole install instead, with the reason only in the plugin log
-(`herdr plugin log list --plugin hhdebb.herdr-radar --limit 20`).
+(`herdr plugin log list --plugin nepiii.herdr-radar-continuity --limit 20`).
 </details>
 
 <details>
@@ -462,13 +521,13 @@ In this order — `unconfigure` stops the daemon, clears every token it wrote an
 managed blocks, and it needs the plugin still installed to be invoked at all:
 
 ```sh
-herdr plugin action invoke hhdebb.herdr-radar.unconfigure
-herdr plugin action invoke hhdebb.herdr-radar.uninstall-font
-herdr plugin uninstall hhdebb.herdr-radar
+herdr plugin action invoke nepiii.herdr-radar-continuity.unconfigure
+herdr plugin action invoke nepiii.herdr-radar-continuity.uninstall-font
+herdr plugin uninstall nepiii.herdr-radar-continuity
 ```
 
 What stays is the state directory with its config backups,
-`~/.local/state/herdr/plugins/hhdebb.herdr-radar` (`%LOCALAPPDATA%\herdr\plugins\...` on
+`~/.local/state/herdr/plugins/nepiii.herdr-radar-continuity` (`%LOCALAPPDATA%\herdr\plugins\...` on
 Windows); delete it by hand if you want nothing left.
 
 ## How it works
@@ -484,7 +543,10 @@ installing if that matters to you.
 
 ## License and credits
 
-MIT, see [LICENSE](LICENSE). Forked from [qintmb/herdr-icon-agent-ui](https://github.com/qintmb/herdr-icon-agent-ui),
+MIT, see [LICENSE](LICENSE); its copyright notice is kept as it is. This is a fork of
+[hhdebb/herdr-radar](https://github.com/hhdebb/herdr-radar) by [@hhdebb](https://github.com/hhdebb):
+the plugin up to 1.5.2 is theirs and that of the contributors credited in [CHANGELOG.md](CHANGELOG.md);
+this fork adds the running state on top. herdr-radar was itself forked from [qintmb/herdr-icon-agent-ui](https://github.com/qintmb/herdr-icon-agent-ui),
 which contributed the icon font and the one-codepoint-per-logo idea. Vendor marks in the font
 belong to their owners; sources in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 `dist/JetBrainsMonoHerdr-Regular.ttf` is JetBrains Mono modified and renamed under the SIL OFL

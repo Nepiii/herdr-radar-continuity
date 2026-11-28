@@ -1,7 +1,7 @@
 {
-  "name": "herdr-radar",
+  "name": "herdr-radar-continuity",
   "version": "1.5.2",
-  "description": "Vendor logos, lifecycle-state glyphs, workspace grouping and a path tab-bar for the Herdr sidebar.",
+  "description": "Continuity fork of herdr-radar: vendor logos, lifecycle-state glyphs, running animations, workspace grouping and a path tab-bar for the Herdr TUI sidebar.",
   "license": "MIT",
   "private": true,
   "engines": {

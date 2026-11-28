@@ -1,8 +1,8 @@
-id = "hhdebb.herdr-radar"
-name = "Herdr Radar"
+id = "nepiii.herdr-radar-continuity"
+name = "Herdr Radar Continuity"
 version = "1.5.2"
 min_herdr_version = "0.9.0"
-description = "Who's working, who's waiting on you — grouped by project, each agent in its vendor's logo and colour. Worktrees nest under their repo, rows order by activity, idle sessions fade. Light and dark."
+description = "The continuity fork of herdr-radar for the Herdr TUI. Who's working, who's waiting on you, and what runs without the agent — grouped by project, each agent in its vendor's logo and colour. Worktrees nest under their repo, rows order by activity, idle sessions fade. Light and dark."
 platforms = ["linux", "macos", "windows"]
 
 # Node, not Python. Upstream is Python and needs >= 3.11 for tomllib, which is
@@ -114,7 +114,7 @@ command = ["node", "bin/setup.js"]
 # current pane and go away — nothing here is worth a permanent pane.
 [[panes]]
 id = "settings"
-title = "herdr-radar settings"
+title = "herdr-radar-continuity settings"
 placement = "popup"
 command = ["node", "bin/settings.js"]
 width = 84

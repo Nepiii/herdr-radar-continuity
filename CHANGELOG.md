@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Published as herdr radar continuity.** This fork of hhdebb/herdr-radar
+  takes its own plugin id, `nepiii.herdr-radar-continuity`, and installs
+  from `Nepiii/herdr-radar-continuity`. On its first start it copies the
+  `config.toml` left under `hhdebb.herdr-radar`, if it has none of its
+  own, and it takes over the managed blocks upstream wrote under the
+  `herdr-radar` name. The README says how to switch: unconfigure and
+  uninstall the old plugin before installing this one.
 - **Something running without the agent now shows as running.** A row
   whose agent rests while the board checks its work, a reviewer reads it,
   GitHub's checks run or a script runs in the pane's background wears the
