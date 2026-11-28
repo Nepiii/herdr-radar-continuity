@@ -189,6 +189,8 @@ test('frames across a move write to the new id and keep its memory', async (t) =
   t.mock.method(frame.workspaceOrder, 'sync', async () => {});
   t.mock.method(frame, 'spaceJobs', () => {});
   t.mock.method(frame, 'groupJobs', async () => {});
+  // No `ps` and no process info from the live Herdr in a test.
+  t.mock.method(frame.background, 'refresh', async () => {});
 
   agents = [agent('w12:p1', 'w12:t1', 'w12', 'working')];
   await frame.render(10000);

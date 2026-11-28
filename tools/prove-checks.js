@@ -137,9 +137,15 @@ const cases = [
   // lib/state.js — the Spaces column has to reach every display, on a real token.
   [
     'lib/state.js',
-    "const SPACE_PRIORITY = ['blocked', 'working', 'done', 'idle_fresh', 'idle', 'idle_stale', 'unknown'];",
-    "const SPACE_PRIORITY = ['blocked', 'working', 'done', 'idle', 'unknown'];",
+    "const SPACE_PRIORITY = ['blocked', 'working', 'running', 'done', 'idle_fresh', 'idle', 'idle_stale', 'unknown'];",
+    "const SPACE_PRIORITY = ['blocked', 'working', 'running', 'done', 'idle', 'unknown'];",
     'spaces: priority list misses the two idle tiers (#11, shipped v1.3.5–v1.3.8)',
+  ],
+  [
+    'lib/state.js',
+    "const SPACE_PRIORITY = ['blocked', 'working', 'running', 'done', 'idle_fresh', 'idle', 'idle_stale', 'unknown'];",
+    "const SPACE_PRIORITY = ['blocked', 'working', 'done', 'idle_fresh', 'idle', 'idle_stale', 'unknown'];",
+    'spaces: priority list misses running, so a workspace where only a check runs reads as empty',
   ],
   [
     'lib/state.js',

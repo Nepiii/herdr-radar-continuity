@@ -172,6 +172,13 @@ const FIELDS = [
     help: 'The mark on a worktree header, after the branch corner. Enter a codepoint like U+F418, or empty for none.',
   },
   {
+    key: 'running_icons',
+    kind: 'enum',
+    options: ['nerd', 'text', 'none'],
+    fallback: 'nerd',
+    help: 'The icon of what runs without the agent (check, CI, …): Nerd Font octicons, plain Unicode, or none.',
+  },
+  {
     key: 'follow_appearance',
     kind: 'bool',
     fallback: true,

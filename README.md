@@ -146,6 +146,7 @@ covered under Troubleshooting at https://github.com/hhdebb/herdr-radar
 ```
 dashboard
   ⣟ ✳ Implement OAuth scopes            ← working: braille spinner, title in the vendor's colour
+  ⠐⠂ ⊛ Add the retry header           ← running: what runs (CI) as icon and motion, in teal
   ✓ ✳ Wire retry budget into dispatcher ← done: green tick, held until you look
   └─  feature/mc-13200                  ← a worktree under its repository
     ? Λ Which env file should I edit?   ← blocked: a pulsing red mark, it is asking you
@@ -175,6 +176,7 @@ The title carries the state, and shape carries it too, so the panel still reads 
 | State | Title | In front of it |
 | --- | --- | --- |
 | working | the vendor's colour | a braille spinner, turning |
+| running | teal | what runs, then the same spinner, turning (below) |
 | waiting on you | red | a question mark, pulsing |
 | done | green | a tick, held until you focus the pane |
 | idle | the freshness scale, below | a ring |
@@ -184,6 +186,60 @@ Green and red are semantic and outrank branding: they are there to pull the eye,
 colour is allowed to be either. A working title takes its vendor's hue rather than one shared
 "busy" colour because with thirty rows on screen the hue is what separates one running session
 from the next before any of them is read.
+
+**Running is the agent at rest with something else under way.** The board's check, a review,
+GitHub's checks, a script left in the background: none of them is the agent working, and none
+of them is waiting on you, so the row says neither. It wears the icon of what runs where the
+vendor's logo goes, and beside it plays a motion in the same braille dots as the working spinner,
+two cells wide where the agent's is one. Each kind has its own icon and moves its own way, so the
+row reads without colour:
+
+| Icon | Motion | What runs | Comes from |
+| --- | --- | --- | --- |
+| checklist | `⡇⠀ ⢸⠀ ⠀⡇ ⠀⢸` a bar sweeping across and back | the board runs the repo's check | `activity = "check"` |
+| beaker | `⠆⠀ ⠶⠀ ⠶⠆ ⠶⠶` a bar filling up | the same check, counting tests | `activity = "tests"` |
+| eye | `⠁⠀ ⠈⠀ ⠀⠁ ⠀⠈ ⠂⠀ …` a dot reading line by line | a reviewer is at work on it | `activity = "review"` |
+| verified | `⠁⢀ ⠐⠄ ⡀⠈ ⠠⠂` a star twinkling | the QA is at work on it | `activity = "qa"` |
+| GitHub | `⠒⠀ ⠐⠂ ⠀⠒ ⠂⠐` a dash travelling one way | the merge waits for GitHub's checks | `activity = "ci"` |
+| git-merge | `⡁⠀ ⢈⠀ ⠀⠆ ⠀⠰` two lines joining | the board pushes, merges or waits for its turn to | `activity = "merge"` |
+| tools | `⣀⣀ ⣤⣤ ⣶⣶ ⣿⣿` a stack building | the board sets the task's worktree up | `activity = "setup"` |
+| terminal | `⡀⠀ ⢀⠀ ⠀⡀ ⠀⢀` a ball bouncing on the floor | a job still runs in the pane's background | the process table |
+| pulse | `⠰⠆ ⡁⢈` a pulse | any other `activity` word | `activity = "<word>"` |
+
+The icons are Nerd Font octicons (`U+F45E`, `U+F499`, `U+F441`, `U+F4A1`, `U+F408`, `U+F419`,
+`U+F425`, `U+F489`, `U+F469`), the same bet the worktree mark makes on the terminal's font.
+Without a Nerd Font set `running_icons = "text"`, which draws `⊡ ⊞ ◉ ⍟ ⊛ ⌥ ⌂ & ⋯` in the same
+order, or `"none"`, which keeps the vendor's logo; the motion is there either way.
+
+The order between states is fixed: an agent at work outranks what runs beside it, and a question
+outranks everything, so a row waiting on you is never drawn as running. A board task that waits for you
+(herdr-projects writes `ready to approve`, `plan ready`, `needs you`, `asks you`… as the first words of its
+`display_agent`) reads as waiting on you too, whatever still runs in its pane. A tick that has not been
+seen yet is covered while a check runs and comes back when it ends — the agent finished, the board
+is checking its work, and you still have not looked. A row the `activity` token marks keeps its
+place near the top of the order and does not fade, whatever time the agent's last turn was.
+
+Two sources feed it:
+
+- **The `activity` pane token.** A plugin that runs work on an agent's pane writes one word there
+  (`herdr pane report-metadata "$HERDR_PANE_ID" --source plugin:<you> --token activity=ci`) and
+  clears it when the work ends (`--clear-token activity`); herdr-projects does this for its tasks,
+  with `activity_since` beside it. The value is one lower-case word (`[a-z][a-z0-9_-]*`, up to 32
+  characters); anything else is ignored. A word this table does not list still reads as running,
+  with `⋯`, and the word itself is never printed.
+- **A job in the pane's background**, on macOS and Linux. Herdr's `pane process-info` names only
+  the foreground process group, and a background job is never in it: Claude Code and Codex run
+  every command in a shell of its own session. So the plugin reads the process table (`ps`, once
+  every three seconds for all panes at once) under the pane's shell, and counts a process outside
+  the foreground group that is either a shell started with `-c` — how every agent runs a command —
+  or a job the pane's shell started itself (`npm run dev &`), once two reads in a row see it. Any
+  other process under the agent is taken for one of its helpers and does not count: Codex's
+  session host, an MCP server started as a plain program, `caffeinate`. A job of this kind has
+  no one to clear it when it is forgotten, so it ranks under an unseen tick and does not move the
+  row up the order. Windows has no `ps`, so there only the token is read.
+
+The Spaces column shows the kind's icon, under its idle colour: that row is at Herdr's limit
+of sixteen tokens, and a cell of its own would take a vendor's colour away.
 
 **Idle is a gradient, not a state.** Once an agent stops, the only question left is how long
 ago, so the title cools with the time since its last turn: the first 15 minutes read as just
@@ -272,6 +328,7 @@ the config file and restarts the daemon.
 | `row_label` | `title` | what names an agent row: `title`, `tab` (the tab's name) or `both`; replaces `show_tab` |
 | `trim_group_prefix` | `true` | drop the workspace name from a title when the header above already shows it |
 | `worktree_mark` | `U+F418` | the mark on a worktree header, needs a Nerd Font; empty for none |
+| `running_icons` | `nerd` | the icon of what runs without the agent: `nerd` octicons, `text` plain Unicode, `none` keeps the vendor's logo |
 | `follow_appearance` | `true` | switch Herdr's theme with the desktop's light/dark |
 | `colors.active_row_bg_light` | `#b9cdf2` | selected-row fill for a light theme; empty keeps the theme's own |
 | `colors.active_row_bg_dark` | `#414868` | selected-row fill for a dark theme |
@@ -418,9 +475,10 @@ Windows); delete it by hand if you want nothing left.
 
 One resident daemon, woken by Herdr's event stream, takes a snapshot from `herdr agent list`
 each frame and writes only states, groups and sort keys as sidebar tokens. No network; outside
-Herdr's config and its own state directory it reads one thing, a session's own record — the
+Herdr's config and its own state directory it reads two things: a session's own record — the
 tail of its transcript, or for Kilo Code its row in Kilo's store — to give panes older than the
-plugin a last-activity time. Like every Herdr plugin
+plugin a last-activity time, and on macOS and Linux the process table (`ps`), to see a job
+running in a pane's background. Like every Herdr plugin
 it runs as your user and Herdr does not sandbox it — read `herdr-plugin.toml` and `bin/` before
 installing if that matters to you.
 

@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- **Something running without the agent now shows as running.** A row
+  whose agent rests while the board checks its work, a reviewer reads it,
+  GitHub's checks run or a script runs in the pane's background wears the
+  icon of what runs in its logo's place (Nerd Font octicons; `running_icons`
+  switches to plain Unicode or off) and beside it plays a braille motion,
+  two cells wide: a sweeping bar for the
+  check, a filling bar for tests, a dot reading lines for a review, a
+  twinkle for the QA, a travelling dash for CI, two lines joining for a
+  merge, a stack building for setup, a bouncing ball for a background job.
+  Its title is teal. It reads the `activity` pane token other plugins
+  write, and on macOS and Linux the process table. A question still
+  outranks it.
+
 ## 1.5.2 — 2026-11-05
 
 - **Worktrees of one repo stay together when its main checkout runs no
