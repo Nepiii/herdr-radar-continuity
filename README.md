@@ -258,8 +258,10 @@ The order between states is fixed: an agent at work outranks what runs beside it
 outranks everything, so a row waiting on you is never drawn as running. A board task that waits for you
 (herdr-projects writes `ready to approve`, `plan ready`, `needs you`, `asks you`… as the first words of its
 `display_agent`) reads as waiting on you too, whatever still runs in its pane. A tick that has not been
-seen yet is covered while a check runs and comes back when it ends — the agent finished, the board
-is checking its work, and you still have not looked. A row the `activity` token marks keeps its
+seen yet is covered while something runs and comes back when it ends — the agent finished, the board
+is checking its work, and you still have not looked. What runs never waits for that tick to be seen:
+Herdr counts one focused pane for the whole server, the one of the window clicked last, so a pane
+shown in your other window would never be seen, and its run would show in one window only. A row the `activity` token marks keeps its
 place near the top of the order and does not fade, whatever time the agent's last turn was.
 
 Two sources feed it:
@@ -274,8 +276,7 @@ Two sources feed it:
   or a job the pane's shell started itself (`npm run dev &`), once two reads in a row see it. Any
   other process under the agent is taken for one of its helpers and does not count: Codex's
   session host, an MCP server started as a plain program, `caffeinate`. A job of this kind has
-  no one to clear it when it is forgotten, so it ranks under an unseen tick and does not move the
-  row up the order. Windows has no `ps`, so there only the token is read.
+  no one to clear it when it is forgotten, so it does not move the row up the order. Windows has no `ps`, so there only the token is read.
 
 The Spaces column shows the kind's icon, under its idle colour: that row is at Herdr's limit
 of sixteen tokens, and a cell of its own would take a vendor's colour away.

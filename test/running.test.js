@@ -194,17 +194,43 @@ test('a job in the background reads as running when no token says more', (t) => 
   assert.equal(frame.runningKind(entry({ activity: 'review' })), 'review', 'the board word lost to ps');
 });
 
-// A dev server the agent left running never ends, and no plugin clears it the
-// way the board clears its token when a task waits for you. So it must not
-// hide the tick of the turn that just ended, nor pin the row to the top.
-test('a job that never ends does not hide the unseen tick', (t) => {
+// RDR-4: Herdr reports one focused pane for the whole server, the one of the
+// client last clicked. A pane shown in another window is never `focused`, so
+// a job that waited for the tick to be seen showed in one window only, and
+// only after a click. What runs must show without anyone looking, as the
+// states of origin do: the job covers the tick, which comes back after.
+test('a job in the background covers the unseen tick, and the tick comes back after', (t) => {
   const frame = paneFrame(t);
-  frame.background.busy = new Set([PANE]);
   frame.displayFor(entry({ status: 'working' }), 1000, []);
-  assert.equal(frame.displayFor(entry(), 2000, []), 'done', 'a background job covered the finished turn');
-  frame.displayFor(entry({ focused: true }), 3000, []);
-  assert.equal(frame.displayFor(entry(), 4000, []), 'running', 'once seen, the job shows');
+  frame.background.busy = new Set([PANE]);
+  assert.equal(frame.displayFor(entry(), 2000, []), 'running', 'the tick hid the job until the pane was clicked');
+  frame.background.busy = new Set();
+  assert.equal(frame.displayFor(entry(), 3000, []), 'done', 'the job dropped the unseen tick');
 });
+
+// The same frame sequence, once with the pane focused and once without: the
+// tokens published for a running pane must not depend on which client was
+// clicked last.
+test('what a job publishes does not depend on the focus', (t) => {
+  const published = (focused) => {
+    const frame = paneFrame(t);
+    frame.displayFor(entry({ status: 'working' }), 1000, []);
+    frame.background.busy = new Set([PANE]);
+    const now = 2000;
+    const shown = entry({ focused });
+    const display = frame.displayFor(shown, now, []);
+    const kind = display === 'running' ? frame.runningKind(shown) : '';
+    const step = Math.floor(now / SPIN_MS);
+    return state.stateTokens(display, state.composeLine(shown, display, '', '', step, '', kind), shown.title);
+  };
+  const unfocused = published(false);
+  assert.ok(unfocused.title_running, 'an unfocused pane lost its running title');
+  assert.ok(unfocused.logo_run, 'an unfocused pane lost the terminal icon');
+  assert.deepEqual(unfocused, published(true));
+});
+
+// A dev server the agent left running never ends. Covering the tick is fine;
+// pinning the row to the top is not.
 
 test('a job in the background does not move the row up the order', (t) => {
   const frame = paneFrame(t);

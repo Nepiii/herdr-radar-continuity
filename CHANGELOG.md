@@ -21,6 +21,12 @@
   Its title is teal. It reads the `activity` pane token other plugins
   write, and on macOS and Linux the process table. A question still
   outranks it.
+- **What runs shows in every window, without a click.** A job in the
+  background used to wait under the tick of the turn that just ended, and
+  only looking at the pane cleared that tick. Herdr counts one focused pane
+  for the whole server, the one of the window clicked last, so with Herdr
+  open in two windows the run showed in one of them only, after a click.
+  It now covers the tick, which comes back when the run ends.
 
 ## 1.5.2 — 2026-11-05
 
