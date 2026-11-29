@@ -7,8 +7,15 @@
   agent's turn, a running one from the start of what runs (the board's
   `activity_since` token, else the background job's start as `ps` gives
   it), every other row from the end of the last turn, so a fresh or
-  stale conversation says since when. Herdr shortens the title, never
-  the figure. `show_durations = false` turns it off.
+  stale conversation says since when. `show_durations = false` turns it
+  off. A figure goes in only where the title keeps six columns of its own
+  text, from the sidebar's width: whole, shortened (`1h12` to `1h`), or
+  not at all, so at the narrowest sidebar it never leaves the title a
+  lone `…`. A turn already under way when the plugin starts counts from
+  the agent's own record of the session (Claude Code, Codex), else from
+  when the plugin first saw it work. Each Herdr session keeps its own
+  activity and turn stamps: a named session starts its own afresh, and
+  its rests come back from the agents' records.
 
 - **Published as herdr radar continuity.** This fork of hhdebb/herdr-radar
   takes its own plugin id, `nepiii.herdr-radar-continuity`, and installs
