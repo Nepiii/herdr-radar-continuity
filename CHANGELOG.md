@@ -27,6 +27,20 @@
   for the whole server, the one of the window clicked last, so with Herdr
   open in two windows the run showed in one of them only, after a click.
   It now covers the tick, which comes back when the run ends.
+- **Each kind that runs has its own colour.** A review and a script left
+  in the background no longer share one teal: the check is teal, tests
+  cerulean, CI blue, a review indigo, the QA orchid, a merge raspberry,
+  setup amber, a background job olive, any other word orange, on the title,
+  the icon and the Spaces mark. None is red or green, and each has a value
+  for a light and for a dark panel.
+- **Only a task that waits for you is red.** herdr-projects now says who a
+  task waits for in a `waiting` pane token. `jean` is the pulsing red
+  question; `coordinator` (a failed review or an approval the coordinator
+  settles) gets a state of its own, a neutral grey behind a slowly turning
+  clock face; `board` reads as what runs. Once the board writes the token,
+  its absence means nobody waits for you, so a conversation that ended on a
+  statement is no longer red. A red the board said is no longer held after
+  the board moves on: a task waiting on GitHub's checks used to stay red.
 
 ## 1.5.2 — 2026-11-05
 

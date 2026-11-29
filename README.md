@@ -199,7 +199,8 @@ covered under Troubleshooting at https://github.com/Nepiii/herdr-radar-continuit
 ```
 dashboard
   ⣟ ✳ Implement OAuth scopes            ← working: braille spinner, title in the vendor's colour
-  ⠐⠂ ⊛ Add the retry header           ← running: what runs (CI) as icon and motion, in teal
+  ⠐⠂ ⊛ Add the retry header           ← running: what runs (CI) as icon and motion, in its own blue
+  ◔ ✳ Tighten the cache keys           ← the coordinator decides: a slow clock, in a neutral grey
   ✓ ✳ Wire retry budget into dispatcher ← done: green tick, held until you look
   └─  feature/mc-13200                  ← a worktree under its repository
     ? Λ Which env file should I edit?   ← blocked: a pulsing red mark, it is asking you
@@ -229,8 +230,9 @@ The title carries the state, and shape carries it too, so the panel still reads 
 | State | Title | In front of it |
 | --- | --- | --- |
 | working | the vendor's colour | a braille spinner, turning |
-| running | teal | what runs, then the same spinner, turning (below) |
+| running | the colour of what runs (below) | what runs, then the same spinner, turning (below) |
 | waiting on you | red | a question mark, pulsing |
+| waiting for the coordinator | a neutral grey, firmer than idle | a clock face, turning slowly (`◔` `◕`) |
 | done | green | a tick, held until you focus the pane |
 | idle | the freshness scale, below | a ring |
 | unknown | violet | a ring |
@@ -247,17 +249,25 @@ vendor's logo goes, and beside it plays a motion in the same braille dots as the
 two cells wide where the agent's is one. Each kind has its own icon and moves its own way, so the
 row reads without colour:
 
-| Icon | Motion | What runs | Comes from |
-| --- | --- | --- | --- |
-| checklist | `⡇⠀ ⢸⠀ ⠀⡇ ⠀⢸` a bar sweeping across and back | the board runs the repo's check | `activity = "check"` |
-| beaker | `⠆⠀ ⠶⠀ ⠶⠆ ⠶⠶` a bar filling up | the same check, counting tests | `activity = "tests"` |
-| eye | `⠁⠀ ⠈⠀ ⠀⠁ ⠀⠈ ⠂⠀ …` a dot reading line by line | a reviewer is at work on it | `activity = "review"` |
-| verified | `⠁⢀ ⠐⠄ ⡀⠈ ⠠⠂` a star twinkling | the QA is at work on it | `activity = "qa"` |
-| GitHub | `⠒⠀ ⠐⠂ ⠀⠒ ⠂⠐` a dash travelling one way | the merge waits for GitHub's checks | `activity = "ci"` |
-| git-merge | `⡁⠀ ⢈⠀ ⠀⠆ ⠀⠰` two lines joining | the board pushes, merges or waits for its turn to | `activity = "merge"` |
-| tools | `⣀⣀ ⣤⣤ ⣶⣶ ⣿⣿` a stack building | the board sets the task's worktree up | `activity = "setup"` |
-| terminal | `⡀⠀ ⢀⠀ ⠀⡀ ⠀⢀` a ball bouncing on the floor | a job still runs in the pane's background | the process table |
-| pulse | `⠰⠆ ⡁⢈` a pulse | any other `activity` word | `activity = "<word>"` |
+| Icon | Motion | Colour | What runs | Comes from |
+| --- | --- | --- | --- | --- |
+| checklist | `⡇⠀ ⢸⠀ ⠀⡇ ⠀⢸` a bar sweeping across and back | teal | the board runs the repo's check | `activity = "check"` |
+| beaker | `⠆⠀ ⠶⠀ ⠶⠆ ⠶⠶` a bar filling up | cerulean | the same check, counting tests | `activity = "tests"` |
+| eye | `⠁⠀ ⠈⠀ ⠀⠁ ⠀⠈ ⠂⠀ …` a dot reading line by line | indigo | a reviewer is at work on it | `activity = "review"` |
+| verified | `⠁⢀ ⠐⠄ ⡀⠈ ⠠⠂` a star twinkling | orchid | the QA is at work on it | `activity = "qa"` |
+| GitHub | `⠒⠀ ⠐⠂ ⠀⠒ ⠂⠐` a dash travelling one way | blue | the merge waits for GitHub's checks | `activity = "ci"` |
+| git-merge | `⡁⠀ ⢈⠀ ⠀⠆ ⠀⠰` two lines joining | raspberry | the board pushes, merges or waits for its turn to | `activity = "merge"` |
+| tools | `⣀⣀ ⣤⣤ ⣶⣶ ⣿⣿` a stack building | amber | the board sets the task's worktree up | `activity = "setup"` |
+| terminal | `⡀⠀ ⢀⠀ ⠀⡀ ⠀⢀` a ball bouncing on the floor | olive | a job still runs in the pane's background | the process table |
+| pulse | `⠰⠆ ⡁⢈` a pulse | orange | any other `activity` word | `activity = "<word>"` |
+
+Each kind has its own colour, on the title and on the icon, so a review and a script left in the
+background no longer look alike. None is red or green — those mean waiting on you and done — and
+each has a light-panel and a dark-panel value: every one clears 3.5:1 on a light panel and 4.5:1 on
+a dark one, and no two of them sit close together (`test/running-colours.test.js` holds them to
+it). Herdr colours a cell by its token's name or by what its value says, and the row has no room
+for a name per kind, so the value carries a short run of zero-width spaces that names the kind,
+which Herdr does not draw and the cell's rules read.
 
 The icons are Nerd Font octicons (`U+F45E`, `U+F499`, `U+F441`, `U+F4A1`, `U+F408`, `U+F419`,
 `U+F425`, `U+F489`, `U+F469`), the same bet the worktree mark makes on the terminal's font.
@@ -288,8 +298,28 @@ Two sources feed it:
   session host, an MCP server started as a plain program, `caffeinate`. A job of this kind has
   no one to clear it when it is forgotten, so it does not move the row up the order. Windows has no `ps`, so there only the token is read.
 
-The Spaces column shows the kind's icon, under its idle colour: that row is at Herdr's limit
-of sixteen tokens, and a cell of its own would take a vendor's colour away.
+The Spaces column shows the kind's icon in the kind's colour, on the idle cell: that row is at
+Herdr's limit of sixteen tokens, and a cell of its own would take a vendor's colour away.
+
+**Waiting for the coordinator is not waiting on you.** herdr-projects writes a `waiting` token on a
+task's pane, beside `activity`, that says who the task waits for:
+
+| `waiting` | Who acts | The row |
+| --- | --- | --- |
+| `jean` | you: a question, a decision, a login | red, the pulsing question mark |
+| `coordinator` | the board's coordinator: a failed review it settles, an approval it gives | a neutral grey, a clock face turning slowly |
+| `board` | the board itself: a check, a review, CI, a merge | what runs (`activity`), or at rest; never red |
+| another word | someone the contract does not list yet | as `coordinator`: waiting, with no question mark |
+| absent | nobody: a conversation that ended on a statement, an agent at work | at rest, or Herdr's own question |
+| never written | a board from before the token | as before: the board's words in `display_agent` |
+
+With the token, it is the answer: a failed review the coordinator settles is no longer red, and a
+question Herdr reads off the screen (a conversation that ended on a statement) is not red either when
+the token names someone other than you. An agent at work still outranks it. The coordinator's mark
+outranks what runs on the pane and covers an unseen tick until the coordinator is done; in the Spaces
+column it ranks under an unseen tick and above idle, on the idle cell, in its grey. Any value other
+than a plain word reads as no token. The board counts as writing the token once any of its panes has
+carried one since the daemon started; until then its words are read as before.
 
 **Idle is a gradient, not a state.** Once an agent stops, the only question left is how long
 ago, so the title cools with the time since its last turn: the first 15 minutes read as just
