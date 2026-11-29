@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **A sidebar block that lost its start marker is mended.** An edit made
+  outside the plugin had taken away the line `# >>> herdr-radar sidebar
+  block` and left its end marker. The block then read as absent: the daemon
+  never refreshed it, so the durations never showed, and `configure` took
+  its tables for the user's. `configure` now copies config.toml beside
+  itself (`config.toml.bak-<date>`), puts that one line back right before
+  `[ui.sidebar.agents]`, and has Herdr check the file. Any other lost marker
+  (an end marker, the theme or tab-bar block) is not guessed at: the file is
+  left as it is and the message says which line to add, and where.
+
 - **Each row says for how long.** Between the logo and the title, a short duration:
   `<1m`, `3m`, `1h12`, `2j`. A working row counts from the start of its
   agent's turn, a running one from the start of what runs (the board's
