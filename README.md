@@ -198,26 +198,26 @@ covered under Troubleshooting at https://github.com/Nepiii/herdr-radar-continuit
 
 ```
 dashboard
-  ⣟ ✳ Implement OAuth scopes · 12m            ← working: braille spinner, title in the vendor's colour
-  ⠐⠂ ⊛ Add the retry header · 4m            ← running: what runs (CI) as icon and motion, in its own blue
-  ◔ ✳ Tighten the cache keys · 2m            ← the coordinator decides: a slow clock, in a neutral grey
-  ✓ ✳ Wire retry budget into dispat… · <1m    ← done: green tick, held until you look
+  ⣟ ✳ 12m · Implement OAuth scopes            ← working: braille spinner, title in the vendor's colour
+  ⠐⠂ ⊛ 4m · Add the retry header            ← running: what runs (CI) as icon and motion, in its own blue
+  ◔ ✳ 2m · Tighten the cache keys            ← the coordinator decides: a slow clock, in a neutral grey
+  ✓ ✳ <1m · Wire retry budget into dispat…    ← done: green tick, held until you look
   └─  feature/mc-13200                        ← a worktree under its repository
-    ? Λ Which env file should I edit? · 6m    ← blocked: a pulsing red mark, it is asking you
+    ? Λ 6m · Which env file should I edit?    ← blocked: a pulsing red mark, it is asking you
 billing
-  ✳ Trace duplicate charges · 9m              ← idle: just stopped
-  ✳ Migrate invoices table · 2j               ← idle for two days: the whole row dims
+  ✳ 9m · Trace duplicate charges              ← idle: just stopped
+  ✳ 2j · Migrate invoices table               ← idle for two days: the whole row dims
 ```
 
-One row per agent: logo, title, colour by state, motion and marks in front of the title, and
-after it how long the row has been at what it shows. Two
+One row per agent: logo, how long the row has been at what it shows, title, colour by state,
+motion and marks in front of the title. Two
 orders: `active` keeps the groups and ranks by activity at both levels; `recent` is a flat
 list by activity — `prefix+a` flips between them. The whole panel can be handed back to
 Herdr's own rendering from the settings popup.
 
 ### How long
 
-Each row ends on a short duration, in the group header's grey: `<1m`, `3m`, `1h12`, `2j` (days).
+Each row carries a short duration between its logo and its title, in the group header's grey: `<1m`, `3m`, `1h12`, `2j` (days).
 What it counts depends on the row:
 
 | Row | Counts from |
@@ -226,9 +226,9 @@ What it counts depends on the row:
 | running | the start of what runs: the `activity_since` token the board writes beside `activity`, else the oldest background job's start as `ps` gives it, else when the plugin first saw it run |
 | done, idle, stale, a question, the coordinator | the end of the agent's last turn |
 
-Herdr has no right-aligned cell, so the duration is a cell after the title. Herdr shortens the
-title with `…` to keep it on screen, so the figure is never what gets cut, and on a long title it
-sits flush with the panel's edge. A turn already under way when the plugin starts has no start
+The figure comes before the title so that a narrow sidebar shows it: Herdr has no right-aligned
+cell, and after the title it sat at the panel's far edge, where it went unseen. Herdr shortens the
+title with `…`, never the figure. A turn already under way when the plugin starts has no start
 to count from and shows no figure until its next turn, unless the plugin's previous run kept it
 (an update restarts the daemon mid-turn without losing it). A row with no recorded turn at all
 shows none either. `show_durations = false` takes the figures off.

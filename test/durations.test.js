@@ -1,6 +1,6 @@
 'use strict';
 
-// How long each row has been at what it shows, after its title (RDR-8): a
+// How long each row has been at what it shows, before its title (RDR-8): a
 // working row since its agent's turn began, a running row since what runs
 // began, every other row since the agent's last turn ended. Short (`3m`,
 // `1h12`, `2j`), in a cell of its own that Herdr keeps on screen by
@@ -287,11 +287,12 @@ test('show_durations = false draws no figure', async (t) => {
   assert.ok(sent.every((tokens) => (tokens.age ?? null) === null));
 });
 
-test('the sidebar draws the figure after the titles, within the row limit', () => {
+test('the sidebar draws the figure between the logo and the title, within the row limit', () => {
   for (const variant of ['light', 'dark']) {
     const block = managed.sidebarBlock(variant);
     const row = block.split('\n').find((text) => text.startsWith('rows = '));
-    assert.ok(row.indexOf('token = "$age"') > row.indexOf('token = "$title_unknown"'), variant);
+    assert.ok(row.indexOf('token = "$age"') > row.indexOf('token = "$logo_run"'), variant);
+    assert.ok(row.indexOf('token = "$age"') < row.indexOf('token = "$title_working"'), variant);
     assert.equal(managed.blockOverLimit(`[ui]\n${block}\n`), false, variant);
   }
 });
