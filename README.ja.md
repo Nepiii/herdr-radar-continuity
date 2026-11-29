@@ -1,6 +1,21 @@
+> [!IMPORTANT]
+> ## 功績はすべて [@hhdebb](https://github.com/hhdebb) にあります
+>
+> **herdr radar は [@hhdebb](https://github.com/hhdebb) の作品です
+> （[hhdebb/herdr-radar](https://github.com/hhdebb/herdr-radar)）。プラグインの功績はすべて作者にあります。**
+> このリポジトリは Jean（[@Nepiii](https://github.com/Nepiii)）による継続版です。元のプロジェクトは作者によって
+> もうメンテナンスされていないためです（[hhdebb/herdr-radar#73](https://github.com/hhdebb/herdr-radar/issues/73)）。
+>
+> **この継続版で加わったもの：**
+>
+> - *running* 状態：エージェント以外で動いているもの（チェック、レビュー、GitHub の checks、バックグラウンドのジョブ）を、その行にアニメーションで表示します。
+> - 設定の引き継ぎ：初回起動時に `hhdebb.herdr-radar` の設定をコピーします。
+
 <div align="center">
 
 # herdr radar continuity
+
+作者 [@hhdebb](https://github.com/hhdebb)、継続 [@Nepiii](https://github.com/Nepiii)
 
 **すべてのエージェントをひと目で**
 
@@ -16,7 +31,7 @@
 ---
 
 > [!NOTE]
-> これは [hhdebb/herdr-radar](https://github.com/hhdebb/herdr-radar) のフォーク herdr radar continuity で、プラグイン id とインストールコマンドが変わっています（`nepiii.herdr-radar-continuity`、`herdr plugin install Nepiii/herdr-radar-continuity`）。このページと異なる点（フォークの説明、hhdebb.herdr-radar からの移行、running 状態と `activity` の約束、Nerd Font）は[英語の README](README.md) を正としてください。
+> プラグイン id とインストールコマンドが変わっています（`nepiii.herdr-radar-continuity`、`herdr plugin install Nepiii/herdr-radar-continuity`）。このページと異なる点（hhdebb.herdr-radar からの移行、running 状態と `activity` の約束、Nerd Font）は[英語の README](README.md) を正としてください。
 
 ## これは何か
 
