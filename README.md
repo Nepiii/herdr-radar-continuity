@@ -227,11 +227,18 @@ What it counts depends on the row:
 | done, idle, stale, a question, the coordinator | the end of the agent's last turn |
 
 The figure comes before the title so that a narrow sidebar shows it: Herdr has no right-aligned
-cell, and after the title it sat at the panel's far edge, where it went unseen. Herdr shortens the
-title with `…`, never the figure. A turn already under way when the plugin starts has no start
-to count from and shows no figure until its next turn, unless the plugin's previous run kept it
-(an update restarts the daemon mid-turn without losing it). A row with no recorded turn at all
-shows none either. `show_durations = false` takes the figures off.
+cell, and after the title it sat at the panel's far edge, where it went unseen. Herdr shares a row's
+columns between its cells by itself, so the plugin puts a figure in only where the title keeps at
+least six columns of its own text (`Check…`), worked out from the sidebar's width (a width dragged
+by hand, else `sidebar_width` in Herdr's config): whole, else shortened (`1h12` to `1h`), else not
+at all. At Herdr's narrowest sidebar (18 columns) that leaves most rows without one.
+
+A turn already under way when the plugin starts counts from the start the plugin's previous run
+kept (an update restarts the daemon mid-turn without losing it), else from the agent's own record
+of the session (Claude Code's last prompt, Codex's last `task_started`), else from when the plugin
+first saw it work. A row with no recorded turn at all shows no figure. Each Herdr session keeps its
+own record of turns, so two sessions whose panes share an id do not read each other's.
+`show_durations = false` takes the figures off.
 
 ## What the colours mean
 

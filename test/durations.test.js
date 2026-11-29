@@ -17,13 +17,16 @@ const managed = require('../lib/managed-config');
 const state = require('../lib/state');
 const { BackgroundProbe, parseTable, elapsedMs } = require('../lib/background');
 const { Frame } = require('../lib/frame');
+const rowFit = require('../lib/row-fit');
 
 const MIN = 60000;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
 const NOW = 1795900000000;
 
-function frameWith(t, { saved = new Map(), worked = new Map(), records = new Map() } = {}) {
+function frameWith(t, { saved = new Map(), worked = new Map(), records = new Map(), width = 36 } = {}) {
+  // The sidebar's width, which decides whether a figure fits beside a title.
+  t.mock.method(rowFit, 'sidebarWidth', () => width);
   t.mock.method(activity, 'load', () => new Map(worked));
   t.mock.method(activity, 'save', () => {});
   t.mock.method(activity, 'loadTurns', () => new Map(saved));
@@ -280,7 +283,7 @@ test('the figure goes on its own token, and a clear takes it off', async (t) => 
   assert.ok(sent.some((tokens) => 'age' in tokens && tokens.age === null));
 });
 
-function paint(t, frame, since, now) {
+function paint(t, frame, since, now, { e = entry(), display = 'idle', kind = '', indent = '', nextRow = false } = {}) {
   const sent = [];
   t.mock.method(herdr, 'reportMetadataAsync', async (_pane, _source, tokens) => {
     sent.push(tokens);
@@ -289,15 +292,60 @@ function paint(t, frame, since, now) {
   const keys = { minuteKey: () => null, wsKeys: new Map(), tabKeys: new Map() };
   const deadlines = [];
   const jobs = [];
-  frame.paneJobs(entry(), 'idle', { tabs: new Map(), keys, indent: '', spinStep: 0, since }, now, deadlines, jobs);
+  frame.paneJobs(
+    e,
+    display,
+    { tabs: new Map(), keys, indent, spinStep: 0, since, kind, nextRow },
+    now,
+    deadlines,
+    jobs,
+  );
   return Promise.all(jobs).then(() => ({ sent, deadlines }));
 }
+
+// The figure the pane got, or null for none.
+const ageSent = (sent) => sent.map((tokens) => tokens.age).find((value) => value !== undefined) ?? null;
 
 test('a row at rest shows its figure and wakes the daemon when it changes', async (t) => {
   const frame = frameWith(t);
   const { sent, deadlines } = await paint(t, frame, NOW - 72 * MIN - 1000, NOW);
   assert.ok(sent.some((tokens) => tokens.age === '1h12'));
   assert.ok(deadlines.includes(NOW - 1000 + MIN), 'no wake for 1h13');
+});
+
+test("at the sidebar's narrowest the figure gives way to the title (RDR-9)", async (t) => {
+  // The RDR-8 review's row: the board's CI, thirteen minutes in, under its
+  // workspace header. At 18 columns Herdr gave the title a lone `…`.
+  const ci = { e: entry({ activity: 'ci', title: 'Checks GitHub de la PR' }), display: 'running', kind: 'ci' };
+  const member = { ...ci, indent: state.INDENTS[1] };
+  for (const [width, expected] of [
+    [18, null],
+    [22, null],
+    [26, '13m'],
+    [36, '13m'],
+  ]) {
+    const frame = frameWith(t, { width });
+    assert.equal(ageSent((await paint(t, frame, NOW - 13 * MIN, NOW, member)).sent), expected, `width ${width}`);
+  }
+});
+
+test('a figure too long for the row is shortened before it goes', async (t) => {
+  const rest = { indent: state.INDENTS[1] };
+  for (const [width, expected] of [
+    [18, null],
+    [20, '1h'],
+    [22, '1h12'],
+  ]) {
+    const frame = frameWith(t, { width });
+    assert.equal(ageSent((await paint(t, frame, NOW - 72 * MIN, NOW, rest)).sent), expected, `width ${width}`);
+  }
+});
+
+test("a row under its entry's header has two columns less", async (t) => {
+  // Herdr leads it with three columns instead of one.
+  const frame = frameWith(t, { width: 20 });
+  assert.equal(ageSent((await paint(t, frame, NOW - 72 * MIN, NOW, { nextRow: false })).sent), '1h12');
+  assert.equal(ageSent((await paint(t, frame, NOW - 72 * MIN, NOW, { nextRow: true })).sent), '1h');
 });
 
 test('show_durations = false draws no figure', async (t) => {
