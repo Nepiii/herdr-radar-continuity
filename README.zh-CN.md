@@ -2,7 +2,7 @@
 > ## 功劳全部归于 [@hhdebb](https://github.com/hhdebb)
 >
 > **herdr radar 是 [@hhdebb](https://github.com/hhdebb) 的作品
-> （[hhdebb/herdr-radar](https://github.com/hhdebb/herdr-radar)），插件的全部功劳归于他们。**
+> （[hhdebb/herdr-radar](https://github.com/hhdebb/herdr-radar)），插件的全部功劳归于原作者。**
 > 本仓库由 Jean（[@Nepiii](https://github.com/Nepiii)）继续维护，因为原作者已不再维护原项目
 > （[hhdebb/herdr-radar#73](https://github.com/hhdebb/herdr-radar/issues/73)）。
 >
