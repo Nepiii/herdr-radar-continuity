@@ -6,9 +6,12 @@
   outside the plugin had taken away the line `# >>> herdr-radar sidebar
   block` and left its end marker. The block then read as absent: the daemon
   never refreshed it, so the durations never showed, and `configure` took
-  its tables for the user's. The missing marker is now put back on every
-  read, for the sidebar, theme and tab-bar blocks, wherever the block's
-  edges can be told from what it declares; otherwise the file is left alone.
+  its tables for the user's. `configure` now copies config.toml beside
+  itself (`config.toml.bak-<date>`), adds the missing marker line and no
+  other change (a start right before the block's first table or key, an end
+  right after the last line it wrote), and has Herdr check the file. Where
+  the place is not certain, it changes nothing and says which line to put
+  back by hand. Sidebar, theme and tab-bar blocks alike.
 
 - **Each row says for how long.** Between the logo and the title, a short duration:
   `<1m`, `3m`, `1h12`, `2j`. A working row counts from the start of its
