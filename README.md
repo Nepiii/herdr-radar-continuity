@@ -198,21 +198,40 @@ covered under Troubleshooting at https://github.com/Nepiii/herdr-radar-continuit
 
 ```
 dashboard
-  ⣟ ✳ Implement OAuth scopes            ← working: braille spinner, title in the vendor's colour
-  ⠐⠂ ⊛ Add the retry header           ← running: what runs (CI) as icon and motion, in its own blue
-  ◔ ✳ Tighten the cache keys           ← the coordinator decides: a slow clock, in a neutral grey
-  ✓ ✳ Wire retry budget into dispatcher ← done: green tick, held until you look
-  └─  feature/mc-13200                  ← a worktree under its repository
-    ? Λ Which env file should I edit?   ← blocked: a pulsing red mark, it is asking you
+  ⣟ ✳ Implement OAuth scopes · 12m            ← working: braille spinner, title in the vendor's colour
+  ⠐⠂ ⊛ Add the retry header · 4m            ← running: what runs (CI) as icon and motion, in its own blue
+  ◔ ✳ Tighten the cache keys · 2m            ← the coordinator decides: a slow clock, in a neutral grey
+  ✓ ✳ Wire retry budget into dispat… · <1m    ← done: green tick, held until you look
+  └─  feature/mc-13200                        ← a worktree under its repository
+    ? Λ Which env file should I edit? · 6m    ← blocked: a pulsing red mark, it is asking you
 billing
-  ✳ Trace duplicate charges             ← idle: just stopped
-  ✳ Migrate invoices table              ← idle for two hours: the whole row dims
+  ✳ Trace duplicate charges · 9m              ← idle: just stopped
+  ✳ Migrate invoices table · 2j               ← idle for two days: the whole row dims
 ```
 
-One row per agent: logo, title, colour by state, motion and marks in front of the title. Two
+One row per agent: logo, title, colour by state, motion and marks in front of the title, and
+after it how long the row has been at what it shows. Two
 orders: `active` keeps the groups and ranks by activity at both levels; `recent` is a flat
 list by activity — `prefix+a` flips between them. The whole panel can be handed back to
 Herdr's own rendering from the settings popup.
+
+### How long
+
+Each row ends on a short duration, in the group header's grey: `<1m`, `3m`, `1h12`, `2j` (days).
+What it counts depends on the row:
+
+| Row | Counts from |
+| --- | --- |
+| working | the start of the agent's turn |
+| running | the start of what runs: the `activity_since` token the board writes beside `activity`, else the oldest background job's start as `ps` gives it, else when the plugin first saw it run |
+| done, idle, stale, a question, the coordinator | the end of the agent's last turn |
+
+Herdr has no right-aligned cell, so the duration is a cell after the title. Herdr shortens the
+title with `…` to keep it on screen, so the figure is never what gets cut, and on a long title it
+sits flush with the panel's edge. A turn already under way when the plugin starts has no start
+to count from and shows no figure until its next turn, unless the plugin's previous run kept it
+(an update restarts the daemon mid-turn without losing it). A row with no recorded turn at all
+shows none either. `show_durations = false` takes the figures off.
 
 ## What the colours mean
 
@@ -359,7 +378,10 @@ for Herdr) is one user of it, and the `check` … `setup` words above are simply
 - **What it does to the row:** the vendor's logo gives way to the kind's icon and motion, the row
   keeps its place near the top of the order and does not fade. An agent at work, or a question
   waiting on you, still wins over it.
-- Other tokens beside it (herdr-projects writes `activity_since`) are not read.
+- **`activity_since`**, beside it, says when the work began, in milliseconds since 1970 (UTC):
+  the row's duration counts from it (*How long*, above). Optional; without it, or with a value that
+  is not such a stamp (`0`, seconds), the duration counts from when the plugin first saw the word.
+  Clear it with `activity`.
 
 ## Which agents it knows
 
@@ -420,6 +442,7 @@ the config file and restarts the daemon.
 | `activity_fresh_minutes` | `15` | how long after the last turn a pane still reads as fresh |
 | `activity_stale_minutes` | `120` | how long without a turn before the row dims |
 | `group_indent` | `2` | spaces per tree level; `0` keeps headers and gaps but draws no tree lines; use `prefix+a` for the flat list |
+| `show_durations` | `true` | end each row on how long it has been at it: the turn, what runs, or the rest since the last turn |
 | `group_gap` | `true` | a blank row between groups |
 | `split_corner` | `false` | hang the other panes of a split screen off the first with a `├─` corner |
 | `multi_machine` | `false` | put the machine's name after each workspace header, `web · Machine-One`, for sessions on saved SSH machines; set it on each machine, since each one names its own |

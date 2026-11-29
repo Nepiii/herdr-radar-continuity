@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Each row says for how long.** After the title, a short duration:
+  `<1m`, `3m`, `1h12`, `2j`. A working row counts from the start of its
+  agent's turn, a running one from the start of what runs (the board's
+  `activity_since` token, else the background job's start as `ps` gives
+  it), every other row from the end of the last turn, so a fresh or
+  stale conversation says since when. Herdr shortens the title to keep
+  the figure on screen. `show_durations = false` turns it off.
+
 - **Published as herdr radar continuity.** This fork of hhdebb/herdr-radar
   takes its own plugin id, `nepiii.herdr-radar-continuity`, and installs
   from `Nepiii/herdr-radar-continuity`. On its first start it copies the
