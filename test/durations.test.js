@@ -23,12 +23,14 @@ const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
 const NOW = 1795900000000;
 
-function frameWith(t, { saved = new Map(), worked = new Map() } = {}) {
+function frameWith(t, { saved = new Map(), worked = new Map(), records = new Map() } = {}) {
   t.mock.method(activity, 'load', () => new Map(worked));
   t.mock.method(activity, 'save', () => {});
   t.mock.method(activity, 'loadTurns', () => new Map(saved));
   t.mock.method(activity, 'saveTurns', () => {});
   t.mock.method(activity, 'recover', () => null);
+  // The agent CLI's own record of when its current turn began, by session.
+  t.mock.method(activity, 'recoverTurn', (kind, session) => records.get(session) ?? null);
   const grace = config.idleGraceMs;
   config.idleGraceMs = 0;
   t.after(() => {
@@ -144,19 +146,35 @@ test('a question and the coordinator count from the end of the last turn too', (
   assert.equal(coordinator.since, NOW - HOUR);
 });
 
-test('a turn under way before the daemon started has no start, unless one was kept', (t) => {
-  const saved = new Map([
-    ['w:p1', { at: NOW - 40 * MIN, terminal: 'term_a' }],
-    ['w:p2', { at: NOW - 40 * MIN, terminal: 'term_other' }],
-  ]);
-  const frame = frameWith(t, { saved });
-  assert.equal(step(frame, entry({ status: 'working' }), NOW).since, NOW - 40 * MIN, 'the kept start');
+test('a turn under way before the daemon started counts from the start the last daemon kept', (t) => {
+  const saved = new Map([['w:p1', { at: NOW - 40 * MIN, terminal: 'term_a' }]]);
+  const frame = frameWith(t, { saved, records: new Map([['s1', NOW - 2 * HOUR]]) });
+  assert.equal(step(frame, entry({ status: 'working', session: 's1' }), NOW).since, NOW - 40 * MIN);
+});
+
+test("with none kept, it counts from the agent's own record of the session (RDR-9)", (t) => {
+  // A start kept for another terminal does not count: the pane id was handed
+  // out again by a new Herdr server.
+  const saved = new Map([['w:p2', { at: NOW - 40 * MIN, terminal: 'term_other' }]]);
+  const frame = frameWith(t, { saved, records: new Map([['s1', NOW - 25 * MIN]]) });
+  assert.equal(step(frame, entry({ status: 'working', session: 's1' }), NOW).since, NOW - 25 * MIN);
+  assert.equal(step(frame, entry({ pane: 'w:p2', status: 'working', session: 's1' }), NOW).since, NOW - 25 * MIN);
   assert.equal(
-    step(frame, entry({ pane: 'w:p2', status: 'working' }), NOW).since,
-    null,
-    'a start kept for another terminal: the pane id was handed out again',
+    step(frame, entry({ pane: 'w:p1', status: 'working', session: 's1' }), NOW + 5 * MIN).since,
+    NOW - 25 * MIN,
+    'read once: the start holds',
   );
-  assert.equal(step(frame, entry({ pane: 'w:p3', status: 'working' }), NOW).since, null, 'nothing kept');
+});
+
+test('with no record either, it counts from when this daemon first saw it work', (t) => {
+  const frame = frameWith(t);
+  assert.equal(step(frame, entry({ status: 'working', session: 'unknown' }), NOW).since, NOW);
+  assert.equal(step(frame, entry({ status: 'working', session: 'unknown' }), NOW + 3 * MIN).since, NOW);
+});
+
+test('a record that puts the start in the future counts from now', (t) => {
+  const frame = frameWith(t, { records: new Map([['s1', NOW + HOUR]]) });
+  assert.equal(step(frame, entry({ status: 'working', session: 's1' }), NOW).since, NOW);
 });
 
 test('a pane that turns up working after the first frame starts its turn then', (t) => {
@@ -175,7 +193,14 @@ test('the starts kept for the next daemon are the known ones, with their termina
   step(frame, entry(), NOW);
   step(frame, entry({ status: 'working' }), NOW + MIN);
   step(frame, entry({ pane: 'w:p2', terminal: 'term_b', status: 'working' }), NOW + MIN);
-  assert.deepEqual(Object.fromEntries(frame.turnsToKeep()), { 'w:p1': { at: NOW + MIN, terminal: 'term_a' } });
+  step(frame, entry({ pane: 'w:p3', terminal: '', status: 'working' }), NOW + MIN);
+  // p2 was mid-turn on the first frame with no record: it counts from when
+  // it was first seen, and the next daemon goes on from there rather than
+  // jumping back to zero. p3 has no terminal to tie a start to.
+  assert.deepEqual(Object.fromEntries(frame.turnsToKeep()), {
+    'w:p1': { at: NOW + MIN, terminal: 'term_a' },
+    'w:p2': { at: NOW + MIN, terminal: 'term_b' },
+  });
 });
 
 test("a run counts from the board's stamp when it has one", (t) => {
