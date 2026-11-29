@@ -2,16 +2,15 @@
 
 ## Unreleased
 
-- **A managed block that lost one of its markers is mended.** An edit made
+- **A sidebar block that lost its start marker is mended.** An edit made
   outside the plugin had taken away the line `# >>> herdr-radar sidebar
   block` and left its end marker. The block then read as absent: the daemon
   never refreshed it, so the durations never showed, and `configure` took
   its tables for the user's. `configure` now copies config.toml beside
-  itself (`config.toml.bak-<date>`), adds the missing marker line and no
-  other change (a start right before the block's first table or key, an end
-  right after the last line it wrote), and has Herdr check the file. Where
-  the place is not certain, it changes nothing and says which line to put
-  back by hand. Sidebar, theme and tab-bar blocks alike.
+  itself (`config.toml.bak-<date>`), puts that one line back right before
+  `[ui.sidebar.agents]`, and has Herdr check the file. Any other lost marker
+  (an end marker, the theme or tab-bar block) is not guessed at: the file is
+  left as it is and the message says which line to add, and where.
 
 - **Each row says for how long.** Between the logo and the title, a short duration:
   `<1m`, `3m`, `1h12`, `2j`. A working row counts from the start of its
