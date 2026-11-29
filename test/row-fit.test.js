@@ -36,6 +36,7 @@ test('a figure goes in whole, shortened, or not at all', () => {
   assert.equal(rowFit.fitAge('1h12', { ...row, width: 18 }), null);
   assert.equal(rowFit.fitAge('13m', { ...row, width: 18 }), null, 'no shorter form');
   assert.equal(rowFit.fitAge('2j', { ...row, title: 'Fix', width: 18 }), '2j', 'a short title keeps all of itself');
+  assert.equal(rowFit.fitAge('3m', { ...row, title: '', width: 18 }), '3m', 'no title to protect');
   assert.equal(rowFit.fitAge(null, { ...row, width: 36 }), null);
   assert.equal(rowFit.fitAge('3m', { ...row, width: undefined }), '3m', 'no width known: as before');
 });
