@@ -242,11 +242,11 @@ row reads without colour:
 | Icon | Motion | Colour | What runs | Comes from |
 | --- | --- | --- | --- | --- |
 | checklist | `⡇⠀ ⢸⠀ ⠀⡇ ⠀⢸` a bar sweeping across and back | teal | the board runs the repo's check | `activity = "check"` |
-| beaker | `⠆⠀ ⠶⠀ ⠶⠆ ⠶⠶` a bar filling up | cyan | the same check, counting tests | `activity = "tests"` |
-| eye | `⠁⠀ ⠈⠀ ⠀⠁ ⠀⠈ ⠂⠀ …` a dot reading line by line | periwinkle | a reviewer is at work on it | `activity = "review"` |
-| verified | `⠁⢀ ⠐⠄ ⡀⠈ ⠠⠂` a star twinkling | violet | the QA is at work on it | `activity = "qa"` |
+| beaker | `⠆⠀ ⠶⠀ ⠶⠆ ⠶⠶` a bar filling up | cerulean | the same check, counting tests | `activity = "tests"` |
+| eye | `⠁⠀ ⠈⠀ ⠀⠁ ⠀⠈ ⠂⠀ …` a dot reading line by line | indigo | a reviewer is at work on it | `activity = "review"` |
+| verified | `⠁⢀ ⠐⠄ ⡀⠈ ⠠⠂` a star twinkling | orchid | the QA is at work on it | `activity = "qa"` |
 | GitHub | `⠒⠀ ⠐⠂ ⠀⠒ ⠂⠐` a dash travelling one way | blue | the merge waits for GitHub's checks | `activity = "ci"` |
-| git-merge | `⡁⠀ ⢈⠀ ⠀⠆ ⠀⠰` two lines joining | plum | the board pushes, merges or waits for its turn to | `activity = "merge"` |
+| git-merge | `⡁⠀ ⢈⠀ ⠀⠆ ⠀⠰` two lines joining | raspberry | the board pushes, merges or waits for its turn to | `activity = "merge"` |
 | tools | `⣀⣀ ⣤⣤ ⣶⣶ ⣿⣿` a stack building | amber | the board sets the task's worktree up | `activity = "setup"` |
 | terminal | `⡀⠀ ⢀⠀ ⠀⡀ ⠀⢀` a ball bouncing on the floor | olive | a job still runs in the pane's background | the process table |
 | pulse | `⠰⠆ ⡁⢈` a pulse | orange | any other `activity` word | `activity = "<word>"` |

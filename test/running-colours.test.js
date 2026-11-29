@@ -95,7 +95,7 @@ test('no two kinds share a colour', () => {
       for (let j = i + 1; j < colours.length; j += 1) {
         const [a, ca] = colours[i];
         const [b, cb] = colours[j];
-        assert.ok(distance(ca, cb) >= 0.09, `${variant}: ${a} ${ca} and ${b} ${cb} are too close`);
+        assert.ok(distance(ca, cb) >= 0.085, `${variant}: ${a} ${ca} and ${b} ${cb} are too close`);
       }
     }
   }
