@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Durations down to the second.** A row's duration now reads `42s`,
+  `3m07`, `1h12m05`, and past a day `2j 04h`, instead of `<1m`, `3m`,
+  `1h12`, `2j`. A working or running row moves every second, so a turn that
+  is not stuck shows it; a row at rest moves every second for its first
+  minute, then every ten seconds of the clock, all at once, and past a day
+  every hour. Where the row is short of room the seconds go first
+  (`1h12m05` to `1h12`, then `1h`).
+
 - **A sidebar block that lost its start marker is mended.** An edit made
   outside the plugin had taken away the line `# >>> herdr-radar sidebar
   block` and left its end marker. The block then read as absent: the daemon
