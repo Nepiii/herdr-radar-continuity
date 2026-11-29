@@ -281,3 +281,57 @@ test('a word the contract does not list yet reads as waiting on someone else', (
   assert.equal(frame.displayFor(entry({ waiting: 'other' }), 5000, []), 'coordinator');
   assert.equal(frame.displayFor(entry({ waiting: 'other', status: 'blocked' }), 6000, []), 'coordinator');
 });
+
+/* ----------------------------------------- a red the board said, not held */
+
+// Live, 29/11: PRJ-93 sat red while the board waited for GitHub's checks. Its
+// red came from the board's words (`review failed`); the row published
+// `state_blocked`, and the next frame read that back as a question the agent
+// had asked, held until the agent works again — which a task waiting on CI
+// does not. A red the board says is the board's to lift.
+test('a red the board said is not held once the board says otherwise', (t) => {
+  const frame = paneFrame(t);
+  const board = { boardPane: true };
+  assert.equal(frame.displayFor(entry({ ...board, waitsForYou: true }), 1000, []), 'blocked');
+  // The row now publishes state_blocked; the board moves on to CI.
+  const next = entry({ ...board, showing: 'blocked', activity: 'ci' });
+  assert.equal(frame.displayFor(next, 2000, []), 'running');
+  // Or to nothing at all: at rest, not red.
+  const done = paneFrame(t);
+  done.displayFor(entry({ ...board, waitsForYou: true }), 1000, []);
+  assert.notEqual(done.displayFor(entry({ ...board, showing: 'blocked' }), 2000, []), 'blocked');
+});
+
+test('after a restart, a board pane does not take its old red back', (t) => {
+  const frame = paneFrame(t);
+  assert.equal(frame.displayFor(entry({ boardPane: true, showing: 'blocked', activity: 'ci' }), 1000, []), 'running');
+  assert.notEqual(frame.displayFor(entry({ boardPane: true, showing: 'blocked' }), 2000, []), 'blocked');
+});
+
+test('a question Herdr saw on a pane the board does not own is still held', (t) => {
+  const frame = paneFrame(t);
+  assert.equal(frame.displayFor(entry({ showing: 'blocked' }), 1000, []), 'blocked');
+  const live = paneFrame(t);
+  live.displayFor(entry({ status: 'working' }), 1000, []);
+  assert.equal(live.displayFor(entry({ boardPane: true, status: 'blocked' }), 2000, []), 'blocked');
+  // Herdr's own question on a board pane holds through a detector blip.
+  assert.equal(live.displayFor(entry({ boardPane: true, showing: 'blocked' }), 3000, []), 'blocked');
+});
+
+test('the snapshot says which panes the board writes', async (t) => {
+  t.mock.method(state.waitingContract, 'seen', () => false);
+  t.mock.method(state.waitingContract, 'mark', () => {});
+  t.mock.method(herdr, 'agentsAsync', async () => [
+    { pane_id: 'w:p0', agent_status: 'idle', display_agent: 'board · waiting for GitHub CI · 3m', tokens: {} },
+    { pane_id: 'w:p1', agent_status: 'idle', display_agent: 'done', tokens: {} },
+    { pane_id: 'w:p2', agent_status: 'idle', tokens: { activity: 'ci' } },
+    { pane_id: 'w:p3', agent_status: 'idle', tokens: { waiting: 'board' } },
+    // A vendor label names the agent, not a task.
+    { pane_id: 'w:p4', agent_status: 'idle', display_agent: 'glm', tokens: {} },
+    { pane_id: 'w:p5', agent_status: 'idle', tokens: {} },
+  ]);
+  assert.deepEqual(
+    (await state.snapshot()).map((e) => e.boardPane),
+    [true, true, true, true, false, false],
+  );
+});
