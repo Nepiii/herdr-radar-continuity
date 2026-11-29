@@ -2,8 +2,8 @@
 
 // How long each row has been at what it shows, before its title (RDR-8): a
 // working row since its agent's turn began, a running row since what runs
-// began, every other row since the agent's last turn ended. Short (`3m`,
-// `1h12`, `2j`), in a cell of its own that Herdr keeps on screen by
+// began, every other row since the agent's last turn ended. Down to the
+// second (`42s`, `3m07`, `1h12m05`, `2j 04h`, RDR-11), in a cell of its own that Herdr keeps on screen by
 // shortening the title, and switched off with `show_durations = false`.
 
 const test = require('node:test');
@@ -66,18 +66,22 @@ function step(frame, e, now) {
 
 /* ------------------------------------------------------------- the label */
 
-test('the label is short: <1m, minutes, hours and minutes, days', () => {
+test('the label goes down to the second: seconds, minutes, hours, days (RDR-11)', () => {
   const cases = [
-    [0, '<1m'],
-    [59999, '<1m'],
-    [-30000, '<1m'],
-    [3 * MIN, '3m'],
-    [59 * MIN + 59999, '59m'],
-    [HOUR, '1h00'],
-    [HOUR + 12 * MIN + 30000, '1h12'],
-    [23 * HOUR + 59 * MIN, '23h59'],
-    [DAY, '1j'],
-    [2 * DAY + 23 * HOUR, '2j'],
+    [0, '0s'],
+    [999, '0s'],
+    [42000, '42s'],
+    [59999, '59s'],
+    [-30000, '0s'],
+    [MIN, '1m00'],
+    [3 * MIN + 7000, '3m07'],
+    [59 * MIN + 59999, '59m59'],
+    [HOUR, '1h00m00'],
+    [HOUR + 12 * MIN + 5000, '1h12m05'],
+    [23 * HOUR + 59 * MIN + 59999, '23h59m59'],
+    [DAY, '1j 00h'],
+    [2 * DAY + 4 * HOUR + 59 * MIN, '2j 04h'],
+    [12 * DAY + 23 * HOUR, '12j 23h'],
   ];
   for (const [ms, text] of cases) assert.equal(age.label(ms), text, String(ms));
 });
@@ -86,12 +90,29 @@ test('no label for no answer: not a number, or begun well in the future', () => 
   for (const ms of [NaN, Infinity, null, undefined, '3m', -2 * MIN]) assert.equal(age.label(ms), null, String(ms));
 });
 
-test('the next change is the next whole minute, then the next whole day', () => {
-  assert.equal(age.nextChange(0, 30000), MIN);
-  assert.equal(age.nextChange(0, MIN), 2 * MIN);
-  assert.equal(age.nextChange(0, 5 * HOUR + 1), 5 * HOUR + MIN);
-  assert.equal(age.nextChange(0, DAY + HOUR), 2 * DAY);
-  assert.equal(age.nextChange(null, 0), null);
+test('a working or running row moves every second, past a day every hour', () => {
+  const since = 7300;
+  assert.equal(age.nextChange(since, since + 500, true), since + 1000);
+  assert.equal(age.nextChange(since, since + 1000, true), since + 2000);
+  assert.equal(age.nextChange(since, since + 5 * HOUR + 1, true), since + 5 * HOUR + 1000);
+  assert.equal(age.nextChange(since, since + DAY + HOUR + 5, true), since + DAY + 2 * HOUR);
+  assert.equal(age.nextChange(null, 0, true), null);
+  assert.equal(age.shownAt(since, since + 3 * HOUR + 4321, true), since + 3 * HOUR + 4321, 'read at now');
+});
+
+test('a row at rest moves every second for a minute, then on the ten-second tick', () => {
+  const since = NOW + 3700;
+  assert.equal(age.nextChange(since, since + 30500, false), since + 31000, 'its first minute');
+  // Past it, the wall clock's ten-second tick, the same for every row at rest.
+  assert.equal(age.nextChange(since, since + 3 * MIN, false), NOW + 3 * MIN + 10000);
+  assert.equal(age.nextChange(NOW - HOUR, NOW + 1, false), NOW + 10000);
+  assert.equal(age.nextChange(since, since + 2 * DAY + 5, false), since + 2 * DAY + HOUR);
+  // And it is read on that tick, so another row's spinner does not rewrite it
+  // every second.
+  assert.equal(age.shownAt(NOW - HOUR, NOW + 9999, false), NOW);
+  assert.equal(age.shownAt(since, since + 30500, false), since + 30500, 'its first minute: at now');
+  assert.equal(age.shownAt(since, since + MIN + 2000, false), since + MIN, 'never before the minute');
+  assert.equal(age.label(age.shownAt(NOW - HOUR, NOW + 9999, false) - (NOW - HOUR)), '1h00m00');
 });
 
 test("only a millisecond stamp after 2001 is the board's start", () => {
@@ -309,8 +330,29 @@ const ageSent = (sent) => sent.map((tokens) => tokens.age).find((value) => value
 test('a row at rest shows its figure and wakes the daemon when it changes', async (t) => {
   const frame = frameWith(t);
   const { sent, deadlines } = await paint(t, frame, NOW - 72 * MIN - 1000, NOW);
-  assert.ok(sent.some((tokens) => tokens.age === '1h12'));
-  assert.ok(deadlines.includes(NOW - 1000 + MIN), 'no wake for 1h13');
+  assert.ok(
+    sent.some((tokens) => tokens.age === '1h12m01'),
+    'read on the ten-second tick',
+  );
+  assert.ok(deadlines.includes(NOW + 10000), 'no wake for the next tick');
+});
+
+test('a working row shows its seconds and wakes the daemon at the next one (RDR-11)', async (t) => {
+  const frame = frameWith(t);
+  const working = { e: entry({ status: 'working' }), display: 'working' };
+  const first = await paint(t, frame, NOW - 3 * MIN - 7400, NOW, working);
+  assert.equal(ageSent(first.sent), '3m07');
+  assert.ok(first.deadlines.includes(NOW + 600), 'no wake for 3m08');
+  const next = await paint(t, frame, NOW - 3 * MIN - 7400, NOW + 600, working);
+  assert.equal(ageSent(next.sent), '3m08', 'a second later, without a click');
+});
+
+test('a row at rest is not rewritten between its ticks', async (t) => {
+  const frame = frameWith(t);
+  const since = NOW - 20 * MIN - 3000;
+  assert.equal(ageSent((await paint(t, frame, since, NOW)).sent), '20m03');
+  assert.equal((await paint(t, frame, since, NOW + 4000)).sent.length, 0, 'same tick: nothing sent');
+  assert.equal(ageSent((await paint(t, frame, since, NOW + 10000)).sent), '20m13');
 });
 
 test("at the sidebar's narrowest the figure gives way to the title (RDR-9)", async (t) => {
@@ -321,8 +363,8 @@ test("at the sidebar's narrowest the figure gives way to the title (RDR-9)", asy
   for (const [width, expected] of [
     [18, null],
     [22, null],
-    [26, '13m'],
-    [36, '13m'],
+    [26, '13m00'],
+    [36, '13m00'],
   ]) {
     const frame = frameWith(t, { width });
     assert.equal(ageSent((await paint(t, frame, NOW - 13 * MIN, NOW, member)).sent), expected, `width ${width}`);
@@ -335,6 +377,7 @@ test('a figure too long for the row is shortened before it goes', async (t) => {
     [18, null],
     [20, '1h'],
     [22, '1h12'],
+    [25, '1h12m00'],
   ]) {
     const frame = frameWith(t, { width });
     assert.equal(ageSent((await paint(t, frame, NOW - 72 * MIN, NOW, rest)).sent), expected, `width ${width}`);

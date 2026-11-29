@@ -198,15 +198,15 @@ covered under Troubleshooting at https://github.com/Nepiii/herdr-radar-continuit
 
 ```
 dashboard
-  ⣟ ✳ 12m · Implement OAuth scopes            ← working: braille spinner, title in the vendor's colour
-  ⠐⠂ ⊛ 4m · Add the retry header            ← running: what runs (CI) as icon and motion, in its own blue
-  ◔ ✳ 2m · Tighten the cache keys            ← the coordinator decides: a slow clock, in a neutral grey
-  ✓ ✳ <1m · Wire retry budget into dispat…    ← done: green tick, held until you look
+  ⣟ ✳ 12m07 · Implement OAuth scopes          ← working: braille spinner, title in the vendor's colour
+  ⠐⠂ ⊛ 4m32 · Add the retry header            ← running: what runs (CI) as icon and motion, in its own blue
+  ◔ ✳ 2m10 · Tighten the cache keys           ← the coordinator decides: a slow clock, in a neutral grey
+  ✓ ✳ 42s · Wire retry budget into dispa…     ← done: green tick, held until you look
   └─  feature/mc-13200                        ← a worktree under its repository
-    ? Λ 6m · Which env file should I edit?    ← blocked: a pulsing red mark, it is asking you
+    ? Λ 6m20 · Which env file should I edit?  ← blocked: a pulsing red mark, it is asking you
 billing
-  ✳ 9m · Trace duplicate charges              ← idle: just stopped
-  ✳ 2j · Migrate invoices table               ← idle for two days: the whole row dims
+  ✳ 9m40 · Trace duplicate charges            ← idle: just stopped
+  ✳ 2j 04h · Migrate invoices table           ← idle for two days: the whole row dims
 ```
 
 One row per agent: logo, how long the row has been at what it shows, title, colour by state,
@@ -217,7 +217,12 @@ Herdr's own rendering from the settings popup.
 
 ### How long
 
-Each row carries a short duration between its logo and its title, in the group header's grey: `<1m`, `3m`, `1h12`, `2j` (days).
+Each row carries a short duration between its logo and its title, in the group header's grey, down
+to the second: `42s`, `3m07`, `1h12m05`, and past a day `2j 04h` (days and hours). A working or
+running row moves every second, without a click and in every window attached to the session, so a
+turn whose seconds still go round is not stuck. A row at rest moves every second for its first
+minute, then on every ten seconds of the clock (all rows at rest together), and past a day every
+hour: on a panel at rest the durations move six times a minute, not once per row per second.
 What it counts depends on the row:
 
 | Row | Counts from |
@@ -230,8 +235,11 @@ The figure comes before the title so that a narrow sidebar shows it: Herdr has n
 cell, and after the title it sat at the panel's far edge, where it went unseen. Herdr shares a row's
 columns between its cells by itself, so the plugin puts a figure in only where the title keeps at
 least six columns of its own text (`Check…`), worked out from the sidebar's width (a width dragged
-by hand, else `sidebar_width` in Herdr's config): whole, else shortened (`1h12` to `1h`), else not
-at all. At Herdr's narrowest sidebar (18 columns) that leaves most rows without one.
+by hand, else `sidebar_width` in Herdr's config): whole, else shortened (`1h12m05` to `1h12`, then
+`1h`; `3m07` to `3m`; `2j 04h` to `2j`), else not at all. At Herdr's narrowest sidebar (18
+columns) that leaves most rows without one. A session reached over SSH does not see a width dragged on
+the client's side: there, `sidebar_width` in that machine's config is the width counted, so set it
+to the width you use to keep the seconds of a long turn.
 
 A turn already under way when the plugin starts counts from the start the plugin's previous run
 kept (an update restarts the daemon mid-turn without losing it), else from the agent's own record
