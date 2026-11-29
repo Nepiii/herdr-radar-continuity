@@ -159,6 +159,13 @@ test('a turn under way before the daemon started has no start, unless one was ke
   assert.equal(step(frame, entry({ pane: 'w:p3', status: 'working' }), NOW).since, null, 'nothing kept');
 });
 
+test('a pane that turns up working after the first frame starts its turn then', (t) => {
+  const frame = frameWith(t);
+  frame.savedTurns.clear();
+  frame.firstFrameDone = true;
+  assert.equal(step(frame, entry({ pane: 'w:p9', status: 'working' }), NOW).since, NOW);
+});
+
 test('the starts kept for the next daemon are the known ones, with their terminal', (t) => {
   const frame = frameWith(t);
   frame.terminals = new Map([
