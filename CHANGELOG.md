@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **A managed block that lost one of its markers is mended.** An edit made
+  outside the plugin had taken away the line `# >>> herdr-radar sidebar
+  block` and left its end marker. The block then read as absent: the daemon
+  never refreshed it, so the durations never showed, and `configure` took
+  its tables for the user's. The missing marker is now put back on every
+  read, for the sidebar, theme and tab-bar blocks, wherever the block's
+  edges can be told from what it declares; otherwise the file is left alone.
+
 - **Each row says for how long.** Between the logo and the title, a short duration:
   `<1m`, `3m`, `1h12`, `2j`. A working row counts from the start of its
   agent's turn, a running one from the start of what runs (the board's
