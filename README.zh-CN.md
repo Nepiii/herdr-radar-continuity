@@ -1,6 +1,21 @@
+> [!IMPORTANT]
+> ## 功劳全部归于 [@hhdebb](https://github.com/hhdebb)
+>
+> **herdr radar 是 [@hhdebb](https://github.com/hhdebb) 的作品
+> （[hhdebb/herdr-radar](https://github.com/hhdebb/herdr-radar)），插件的全部功劳归于原作者。**
+> 本仓库由 Jean（[@Nepiii](https://github.com/Nepiii)）继续维护，因为原作者已不再维护原项目
+> （[hhdebb/herdr-radar#73](https://github.com/hhdebb/herdr-radar/issues/73)）。
+>
+> **本延续版新增的内容：**
+>
+> - *running* 状态：没有 agent 参与而在运行的东西（检查、审阅、GitHub 的 checks、留在后台的任务）会以动画显示在该行；
+> - 配置迁移：首次启动时复制你在 `hhdebb.herdr-radar` 下的设置。
+
 <div align="center">
 
 # herdr radar continuity
+
+作者 [@hhdebb](https://github.com/hhdebb)，由 [@Nepiii](https://github.com/Nepiii) 继续维护
 
 **一眼看清每个 agent 在干什么**
 
@@ -16,7 +31,7 @@
 ---
 
 > [!NOTE]
-> 这是 [hhdebb/herdr-radar](https://github.com/hhdebb/herdr-radar) 的分支 herdr radar continuity，插件 id 和安装命令都已改变（`nepiii.herdr-radar-continuity`，`herdr plugin install Nepiii/herdr-radar-continuity`）；与本页不同之处——分支说明、从 hhdebb.herdr-radar 迁移、running 状态和 `activity` 约定、Nerd Font——以[英文 README](README.md) 为准。
+> 插件 id 和安装命令都已改变（`nepiii.herdr-radar-continuity`，`herdr plugin install Nepiii/herdr-radar-continuity`）；与本页不同之处——从 hhdebb.herdr-radar 迁移、running 状态和 `activity` 约定、Nerd Font——以[英文 README](README.md) 为准。
 
 ## 这是什么
 

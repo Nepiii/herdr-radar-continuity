@@ -1,6 +1,23 @@
+> [!IMPORTANT]
+> ## All credit goes to [@hhdebb](https://github.com/hhdebb)
+>
+> **herdr radar is the work of [@hhdebb](https://github.com/hhdebb)
+> ([hhdebb/herdr-radar](https://github.com/hhdebb/herdr-radar)). All credit for the plugin goes
+> to them.** This repository is a continuation by Jean ([@Nepiii](https://github.com/Nepiii)),
+> because the original is no longer maintained by its author
+> ([hhdebb/herdr-radar#73](https://github.com/hhdebb/herdr-radar/issues/73)).
+>
+> **What this continuation adds:**
+>
+> - the *running* state: a row shows, animated, what runs without the agent (a check, a review,
+>   GitHub's checks, a job left in the background);
+> - config carried over: on its first start it copies your `hhdebb.herdr-radar` settings.
+
 <div align="center">
 
 # herdr radar continuity
+
+by [@hhdebb](https://github.com/hhdebb), continued by [@Nepiii](https://github.com/Nepiii)
 
 **See every agent at a glance**
 
@@ -16,16 +33,9 @@
 ---
 
 > [!NOTE]
-> **A fork that keeps going.** This is a fork of [hhdebb/herdr-radar](https://github.com/hhdebb/herdr-radar),
-> which is in maintenance mode because Herdr's new app, herdr-app, now has much of it built in:
-> grouping, vendor logos and clearer working status
-> ([hhdebb/herdr-radar#73](https://github.com/hhdebb/herdr-radar/issues/73)). I prefer Herdr's TUI
-> to herdr-app, so this plugin is still very much what I use every day, and this fork keeps
-> improving it — starting with an animated *running* state for whatever runs without the agent
-> (a check, a review, GitHub's checks, a job left in the background). All the credit for
-> herdr-radar itself goes to [@hhdebb](https://github.com/hhdebb); the MIT license and its
-> copyright notice are kept as they are. Coming from `hhdebb.herdr-radar`? See
-> [Switching from hhdebb/herdr-radar](#switching-from-hhdebbherdr-radar) first.
+> I prefer Herdr's TUI to herdr-app, which now has much of this built in, so I keep this plugin
+> going. The MIT license and its copyright notice are kept as they are. Coming from
+> `hhdebb.herdr-radar`? See [Switching from hhdebb/herdr-radar](#switching-from-hhdebbherdr-radar) first.
 
 ## What it is
 
