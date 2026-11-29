@@ -59,13 +59,20 @@ test('the token is read strictly: three words, anything else is no token', () =>
   assert.equal(state.waitingOf({ waiting: 'jean' }), 'jean');
   assert.equal(state.waitingOf({ waiting: ' Coordinator ' }), 'coordinator');
   assert.equal(state.waitingOf({ waiting: 'board' }), 'board');
-  for (const value of ['', 'you', 'jean; rm', 42, null, undefined]) {
+  for (const value of ['', 'jean; rm', 42, null, undefined]) {
     assert.equal(state.waitingOf({ waiting: value }), '', String(value));
   }
   assert.equal(state.waitingOf({}), '');
 });
 
-test('the token says who waits; only without it are the words read', async (t) => {
+// One board writes the token on some panes and not on others: on those, the
+// token's absence is the answer (nobody waits for you), not the words.
+test('the token says who waits, and its absence says nobody', async (t) => {
+  let seen = false;
+  t.mock.method(state.waitingContract, 'seen', () => seen);
+  t.mock.method(state.waitingContract, 'mark', () => {
+    seen = true;
+  });
   t.mock.method(herdr, 'agentsAsync', async () =>
     [
       // A failed review the coordinator settles: not you.
@@ -74,10 +81,10 @@ test('the token says who waits; only without it are the words read', async (t) =
       ['ready to approve', 'board'],
       // A real question for you, whatever the words.
       ['agent · working · 3m', 'jean'],
-      // No token: the words, as before.
+      // No token on a board that writes it: nobody waits for you.
       ['review failed · 1 critical', undefined],
-      ['agent · working · 3m', undefined],
-      // A value the contract does not name is no token.
+      ['asks you · We keep the sand. · 3m ago', undefined],
+      // A word the contract does not list yet: waiting, not on you.
       ['needs you', 'somebody'],
     ].map(([label, waiting], i) => ({
       pane_id: `w:p${i}`,
@@ -93,9 +100,9 @@ test('the token says who waits; only without it are the words read', async (t) =
       ['coordinator', false],
       ['board', false],
       ['jean', true],
-      ['', true],
       ['', false],
-      ['', true],
+      ['', false],
+      ['other', false],
     ],
   );
 });
@@ -217,4 +224,60 @@ test('the sidebar draws the coordinator title, and an older block is rewritten',
     assert.notEqual(old, text);
     assert.equal(managed.sidebarOutdated(old), true, variant);
   }
+});
+
+/* ------------------------------------------- a board that speaks the token */
+
+// The contract (herdr-projects docs/sidebar.md): an absent token means nobody
+// waits for you, a conversation that ended on a statement included, though
+// its words still say `asks you`. A board from before the token writes none
+// at all, and its words are all there is. So once the board has written the
+// token on any pane, the words are no longer read.
+test('once the board writes the token, its words alone are no longer red', async (t) => {
+  let seen = false;
+  t.mock.method(state.waitingContract, 'seen', () => seen);
+  t.mock.method(state.waitingContract, 'mark', () => {
+    seen = true;
+  });
+  const agents = (list) => async () =>
+    list.map(([label, waiting], i) => ({
+      pane_id: `w:p${i}`,
+      agent_status: 'idle',
+      display_agent: label,
+      tokens: waiting ? { waiting } : {},
+    }));
+  // Before any token: the words, as before.
+  t.mock.method(herdr, 'agentsAsync', agents([['asks you · We keep the sand. · 3m ago']]));
+  assert.deepEqual(
+    (await state.snapshot()).map((e) => e.waitsForYou),
+    [true],
+  );
+  // A token on one pane: the board speaks the contract.
+  herdr.agentsAsync.mock.mockImplementation(
+    agents([
+      ['asks you · We keep the sand. · 3m ago'],
+      ['board · checking', 'board'],
+      ['asks you · Sand or pebbles? · 3m ago', 'jean'],
+    ]),
+  );
+  assert.deepEqual(
+    (await state.snapshot()).map((e) => e.waitsForYou),
+    [false, false, true],
+  );
+  // And it stays so when no pane happens to carry one.
+  herdr.agentsAsync.mock.mockImplementation(agents([['asks you · We keep the sand. · 3m ago']]));
+  assert.deepEqual(
+    (await state.snapshot()).map((e) => e.waitsForYou),
+    [false],
+  );
+});
+
+// "A value not in this list may come in a later version: show it as
+// waiting, with no question mark."
+test('a word the contract does not list yet reads as waiting on someone else', (t) => {
+  assert.equal(state.waitingOf({ waiting: 'reviewer' }), 'other');
+  assert.equal(state.waitingOf({ waiting: 'jean; rm' }), '');
+  const frame = paneFrame(t);
+  assert.equal(frame.displayFor(entry({ waiting: 'other' }), 5000, []), 'coordinator');
+  assert.equal(frame.displayFor(entry({ waiting: 'other', status: 'blocked' }), 6000, []), 'coordinator');
 });

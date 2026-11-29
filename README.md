@@ -299,14 +299,17 @@ task's pane, beside `activity`, that says who the task waits for:
 | `jean` | you: a question, a decision, a login | red, the pulsing question mark |
 | `coordinator` | the board's coordinator: a failed review it settles, an approval it gives | a neutral grey, a clock face turning slowly |
 | `board` | the board itself: a check, a review, CI, a merge | what runs (`activity`), or at rest; never red |
-| absent | — | as before: the board's words in `display_agent`, and Herdr's own question |
+| another word | someone the contract does not list yet | as `coordinator`: waiting, with no question mark |
+| absent | nobody: a conversation that ended on a statement, an agent at work | at rest, or Herdr's own question |
+| never written | a board from before the token | as before: the board's words in `display_agent` |
 
 With the token, it is the answer: a failed review the coordinator settles is no longer red, and a
 question Herdr reads off the screen (a conversation that ended on a statement) is not red either when
 the token names someone other than you. An agent at work still outranks it. The coordinator's mark
 outranks what runs on the pane and covers an unseen tick until the coordinator is done; in the Spaces
 column it ranks under an unseen tick and above idle, on the idle cell, in its grey. Any value other
-than the three words reads as no token.
+than a plain word reads as no token. The board counts as writing the token once any of its panes has
+carried one since the daemon started; until then its words are read as before.
 
 **Idle is a gradient, not a state.** Once an agent stops, the only question left is how long
 ago, so the title cools with the time since its last turn: the first 15 minutes read as just
