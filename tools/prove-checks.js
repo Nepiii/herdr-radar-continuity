@@ -137,15 +137,21 @@ const cases = [
   // lib/state.js — the Spaces column has to reach every display, on a real token.
   [
     'lib/state.js',
-    "const SPACE_PRIORITY = ['blocked', 'working', 'running', 'done', 'idle_fresh', 'idle', 'idle_stale', 'unknown'];",
-    "const SPACE_PRIORITY = ['blocked', 'working', 'running', 'done', 'idle', 'unknown'];",
+    "const SPACE_PRIORITY = [\n  'blocked',\n  'working',\n  'running',\n  'done',\n  'coordinator',\n  'idle_fresh',\n  'idle',\n  'idle_stale',\n  'unknown',\n];",
+    "const SPACE_PRIORITY = ['blocked', 'working', 'running', 'done', 'coordinator', 'idle', 'unknown'];",
     'spaces: priority list misses the two idle tiers (#11, shipped v1.3.5–v1.3.8)',
   ],
   [
     'lib/state.js',
-    "const SPACE_PRIORITY = ['blocked', 'working', 'running', 'done', 'idle_fresh', 'idle', 'idle_stale', 'unknown'];",
-    "const SPACE_PRIORITY = ['blocked', 'working', 'done', 'idle_fresh', 'idle', 'idle_stale', 'unknown'];",
+    "const SPACE_PRIORITY = [\n  'blocked',\n  'working',\n  'running',\n  'done',\n  'coordinator',\n  'idle_fresh',\n  'idle',\n  'idle_stale',\n  'unknown',\n];",
+    "const SPACE_PRIORITY = ['blocked', 'working', 'done', 'coordinator', 'idle_fresh', 'idle', 'idle_stale', 'unknown'];",
     'spaces: priority list misses running, so a workspace where only a check runs reads as empty',
+  ],
+  [
+    'lib/state.js',
+    "const SPACE_PRIORITY = [\n  'blocked',\n  'working',\n  'running',\n  'done',\n  'coordinator',\n  'idle_fresh',\n  'idle',\n  'idle_stale',\n  'unknown',\n];",
+    "const SPACE_PRIORITY = ['blocked', 'working', 'running', 'done', 'idle_fresh', 'idle', 'idle_stale', 'unknown'];",
+    'spaces: priority list misses coordinator, so a workspace whose task waits for the coordinator reads as empty',
   ],
   [
     'lib/state.js',
@@ -165,8 +171,8 @@ const cases = [
   // substring test passes this — review caught that, so it is asserted here.
   [
     'lib/managed-config.js',
-    "cell('$space_idle', state.idle),",
-    "cell('$space_idle_fresh', state.idle),",
+    "ruledCell('$space_idle', state.idle, colourRules(variant, logos.COLOUR_KEYS)),",
+    "ruledCell('$space_idle_fresh', state.idle, colourRules(variant, logos.COLOUR_KEYS)),",
     'spaces: cell renamed to a longer name containing the published one',
   ],
 

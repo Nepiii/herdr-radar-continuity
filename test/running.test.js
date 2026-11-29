@@ -277,16 +277,17 @@ test('a frame through render() draws the running title and the Spaces mark', asy
   await frame.render(SPIN_MS * 10);
 
   const title = panes.map((tokens) => tokens.title_running).find(Boolean);
-  assert.equal(title, `${logos.runningFrame('ci', 10)} Fix the parser`);
+  // Behind the kind's colour mark, which the cell's rules read.
+  assert.equal(title, `${logos.runningMarker('ci')}${logos.runningFrame('ci', 10)} Fix the parser`);
   // The kind's icon takes the logo's place, on a token of its own.
   const icon = panes.map((tokens) => tokens.logo_run).find(Boolean);
-  assert.equal(icon, logos.runningIcon('ci'));
+  assert.equal(icon, logos.runningMarker('ci') + logos.runningIcon('ci'));
   assert.equal(
     panes.some((tokens) => tokens.title_working),
     false,
   );
   const space = spaces.find((tokens) => tokens.space_idle !== undefined && tokens.space_idle !== null);
-  assert.equal(space?.space_idle, logos.runningIcon('ci'));
+  assert.equal(space?.space_idle, logos.runningMarker('ci') + logos.runningIcon('ci'));
 });
 
 /* -------------------------------------------------------------- the look */
@@ -326,7 +327,7 @@ test('a running row leads with its kind animation, a step per spinner step', () 
     const frames = logos.RUNNING_ANIMATIONS[kind];
     for (const step of [0, 1, frames.length]) {
       const prefix = state.composeLine(entry(), 'running', '', '', step, '', kind).titlePrefix;
-      assert.equal(prefix, `${frames[step % frames.length]} `, `${kind} at step ${step}`);
+      assert.equal(prefix, `${logos.runningMarker(kind)}${frames[step % frames.length]} `, `${kind} at step ${step}`);
     }
   }
 });
@@ -343,9 +344,10 @@ test('a running row wears the kind icon where the logo goes', (t) => {
   const icons = new Set();
   for (const kind of KINDS) {
     const line = state.composeLine(entry(), 'running', '', '', 0, '', kind);
-    assert.equal(line.logo, logos.runningIcon(kind), kind);
-    assert.match(line.logo, /^[\uf400-\uf4ff]$/, `${kind}: not an octicon`);
-    icons.add(line.logo);
+    const icon = line.logo.slice(logos.runningMarker(kind).length);
+    assert.equal(line.logo, logos.runningMarker(kind) + logos.runningIcon(kind), kind);
+    assert.match(icon, /^[\uf400-\uf4ff]$/, `${kind}: not an octicon`);
+    icons.add(icon);
   }
   assert.equal(icons.size, KINDS.length, 'two kinds share an icon');
   config.runningIcons = 'text';
@@ -367,7 +369,7 @@ test('the icon goes on its own logo token, the vendor logo is cleared', () => {
 
 test('an unknown kind is under way with a neutral motion, never its raw word', () => {
   const line = state.composeLine(entry(), 'running', '', '', 0, '', 'deploy');
-  assert.equal(line.titlePrefix, `${logos.RUNNING_ANIMATIONS.other[0]} `);
+  assert.equal(line.titlePrefix, `${logos.runningMarker('other')}${logos.RUNNING_ANIMATIONS.other[0]} `);
   assert.equal(line.titlePrefix.includes('deploy'), false);
 });
 
@@ -403,7 +405,7 @@ test('a block from before running is outdated and gets rewritten', () => {
 
 test('the Spaces mark names the kind, on a cell that exists', () => {
   // The icon: the Spaces column is not animated.
-  assert.equal(state.spaceMark('running', 'ci'), logos.runningIcon('ci'));
+  assert.equal(state.spaceMark('running', 'ci'), logos.runningMarker('ci') + logos.runningIcon('ci'));
   assert.ok(state.SPACE_TOKENS.includes(state.spaceToken('running', 'claude')));
   const order = state.SPACE_PRIORITY;
   assert.ok(order.indexOf('blocked') < order.indexOf('running'));
