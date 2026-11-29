@@ -129,6 +129,12 @@ const FIELDS = [
     fallback: 2,
     help: 'Spaces members sit in under a workspace header; 0 = flat list.',
   },
+  {
+    key: 'show_durations',
+    kind: 'bool',
+    fallback: true,
+    help: 'End each row on how long it has been at it: the turn, what runs, or the rest since the last turn.',
+  },
   { key: 'group_gap', kind: 'bool', fallback: true, help: 'A blank row between workspace groups.' },
   {
     key: 'split_corner',
